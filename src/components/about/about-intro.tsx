@@ -149,13 +149,20 @@ export function AboutIntro() {
     // every part is in, wherever the visitor is in the scene (1 Dec: it used to give up if they had
     // already scrolled, and a phone that scrolls straight away saw only the portrait, held still). The
     // hand-over is a short crossfade, never a blank. A part that loads but will not decode up front
-    // (some phones refuse decode() for a picture that is not yet showing) still counts as in.
+    // (some phones refuse decode() for a picture that is not yet showing, or never answer) still counts
+    // as in: loaded is enough, after at most a second's wait for the decode.
     const imgs = [...section.querySelectorAll<HTMLImageElement>(".about-camera img")]
     let cancelled = false
     let swapTimer = 0
     const arrived = (img: HTMLImageElement) =>
       new Promise<boolean>((res) => {
-        const settle = () => img.decode().then(() => res(true), () => res(img.naturalWidth > 0))
+        const settle = () => {
+          const t = window.setTimeout(() => res(img.naturalWidth > 0), 1000)
+          img.decode().then(
+            () => (clearTimeout(t), res(true)),
+            () => (clearTimeout(t), res(img.naturalWidth > 0)),
+          )
+        }
         if (img.complete && img.naturalWidth > 0) settle()
         else {
           img.addEventListener("load", settle, { once: true })
