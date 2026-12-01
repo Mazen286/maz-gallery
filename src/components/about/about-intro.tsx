@@ -169,6 +169,7 @@ function Currently({ className }: { className: string }) {
         <li>Running Figment Analytics</li>
         <li>Designing the next card game</li>
         <li>Photographing wherever I happen to be</li>
+        <li>Running on espresso</li>
       </ul>
     </div>
   )
