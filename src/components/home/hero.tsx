@@ -87,8 +87,9 @@ export function Hero({ works, places }: { works: number; places: number }) {
   const { period } = useTimeTheme()
   const ref = useRef<HTMLElement>(null)
 
-  // Scroll drives two numbers on the section, 0 at the top and 1 when the scene is complete:
-  // --rise (the name rises and the photograph settles back) and --cue (the scroll hint fades).
+  // Scroll drives two numbers, 0 at the top and 1 when the scene is complete: --rise (the name rises) and
+  // --cue (the scroll hint fades). Browsers that tie animations to scroll do it in CSS (globals.css); for
+  // the rest, this sets them on the name and the hint themselves, so nothing else on the page restyles.
   useEffect(() => {
     const section = ref.current
     if (!section) return
@@ -129,7 +130,9 @@ export function Hero({ works, places }: { works: number; places: number }) {
       skyCancelled = true
       clearTimeout(skyTimer)
     }
-    if (section.getAttribute("data-motion") !== "on") return cleanupSky
+    if (section.getAttribute("data-motion") !== "on" || CSS.supports("animation-timeline: view()")) return cleanupSky
+    const names = [...section.querySelectorAll<HTMLElement>(".entrance-name")]
+    const cue = section.querySelector<HTMLElement>(".entrance-cue")
     let raf = 0
     const ease = (t: number) => 1 - Math.pow(1 - t, 3)
     const update = () => {
@@ -137,8 +140,9 @@ export function Hero({ works, places }: { works: number; places: number }) {
       const r = section.getBoundingClientRect()
       const travel = r.height - window.innerHeight
       const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1
-      section.style.setProperty("--rise", ease(Math.min(1, p / 0.7)).toFixed(4))
-      section.style.setProperty("--cue", Math.max(0, 1 - p / 0.12).toFixed(3))
+      const rise = ease(Math.min(1, p / 0.7)).toFixed(4)
+      for (const n of names) n.style.setProperty("--rise", rise)
+      cue?.style.setProperty("--cue", Math.max(0, 1 - p / 0.12).toFixed(3))
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)

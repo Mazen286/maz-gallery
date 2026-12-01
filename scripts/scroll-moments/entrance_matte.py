@@ -6,13 +6,15 @@ bridge, cables, buildings and ground (which stay in front of the name).
 
 1. Sky zone: dark pixels connected to the top edge, after removing thin bright
    lines (cables) from the barrier so the pockets between cables join the sky.
-   Capped by a hand-drawn line on the left (buildings, hillside) and by the
-   deck's top edge (a straight line fitted to the fascia), because the deck's
-   underside is as dark as the sky.
-2. Inside the zone, a soft luminance key: sky (22/255) is fully sky, anything
-   brighter than ~40 is fully foreground, so cable edges stay antialiased.
+   Capped by a hand-drawn line along the rooftops on the left and the far
+   pylon's deck, and by the near deck's top edge (a straight line fitted to the
+   fascia), because the buildings and the deck's underside are as dark as the sky.
+2. Inside the zone, a soft luminance key measured against the sky around each
+   pixel (a wide median): a cable stands well above the sky behind it and is
+   foreground, with antialiased edges; the glow round the far lamp only lifts
+   the sky a little and stays sky, so it never veils the name.
 
-Usage: python3 -I build_matte.py <original.jpg> <outdir>
+Usage: python3 -I entrance_matte.py <original.jpg> <outdir>
 """
 import sys
 import numpy as np
@@ -53,7 +55,10 @@ floor = np.polyval(c, xx / k) * k  # deck top edge in full-res pixels
 off = np.interp(xx / k, [0, 1240, 1290, 1500], [6, 6, 0, 0]) * k
 below_deck = yy >= floor + off
 
-cap = np.array([[0, 292], [285, 292], [300, 330], [560, 330], [580, 470], [1500, 470], [1500, 0], [0, 0]], float) * k
+# Along the rooftops on the left, then under the far pylon's deck (1 Dec: the old line ran straight across
+# at 330 and took a block of sky beside the far pylon for foreground, which cut into the name as it rose)
+cap = np.array([[0, 286], [100, 288], [106, 302], [150, 320], [183, 338], [186, 376], [300, 388], [300, 450],
+                [580, 470], [1500, 470], [1500, 0], [0, 0]], float) * k
 capm = np.zeros((H, W), np.uint8)
 cv2.fillPoly(capm, [cap.astype(np.int32)], 1)
 allowed = (capm > 0) & ~below_deck
@@ -69,12 +74,18 @@ zone = np.isin(lab, top).astype(np.uint8)
 zone = cv2.dilate(zone, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(6 * k) | 1, int(6 * k) | 1)))
 zone = (zone > 0) & allowed
 
-# Soft luminance key inside the zone: 0 = sky (name shows), 1 = foreground
-lo, hi = 25.0, 42.0
-# Low on the left the sky turns to hazy hills only a little brighter than it; keyed pixel by pixel they
-# dissolve the letters into noise, so there the key reads a softened luminance and follows the hill line.
+# Soft luminance key inside the zone: 0 = sky (name shows), 1 = foreground. It reads each pixel against
+# the sky around it (a median 41 px wide at 1500 scale, wider than any cable), so a cable is keyed by how
+# far it stands above its own patch of sky, and the glow round the far lamp, which lifts the sky only
+# gently, stays sky.
+bg = cv2.medianBlur(Ls.astype(np.uint8), 41).astype(np.float32)
+bg = cv2.resize(cv2.GaussianBlur(bg, (0, 0), 4), (W, H), interpolation=cv2.INTER_LINEAR)
+lo = np.maximum(25.0, bg + 4.0)
+hi = lo + 17.0
+# Far left, low, the sky turns to hazy rooftops only a little brighter than it; keyed pixel by pixel they
+# dissolve into noise, so there the key reads a softened luminance. Only left of x 300, clear of the name.
 Lsoft = cv2.GaussianBlur(L, (0, 0), 3.0 * k)
-band = np.clip((yy / k - 255) / 30, 0, 1) * np.clip((600 - xx / k) / 40, 0, 1)
+band = np.clip((yy / k - 255) / 30, 0, 1) * np.clip((300 - xx / k) / 20, 0, 1)
 Lk = L * (1 - band) + Lsoft * band
 t = np.clip((Lk - lo) / (hi - lo), 0, 1)
 t = t * t * (3 - 2 * t)

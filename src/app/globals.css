@@ -317,7 +317,10 @@ body:has([data-tone="dark"]) .site-nav {
    One photograph, the name in its sky. Still by default: the finished picture, one screen tall. When
    the boot script in hero.tsx marks the section data-motion="on" (motion allowed, not saving data),
    the section grows to two screens, the stage pins, and scroll moves --rise from 0 to 1: the name rises
-   from behind the bridge into the sky while the photograph settles back from a slight push-in.
+   from behind the bridge into the sky. Only the name moves, so a phone repaints nothing else on the way
+   (1 Dec: a push-in on the whole photograph made phones redraw it every frame, and the rise stuttered).
+   Where the browser can tie an animation to scroll position itself (animation-timeline), it does, and
+   no script runs as you scroll; elsewhere hero.tsx sets --rise and --cue on the name and the hint.
    The photograph, its masked copy and the name share one box with the picture's exact proportions,
    sized to cover the stage, so the name sits at the same place on the bridge on every screen. */
 .entrance {
@@ -360,8 +363,6 @@ body:has([data-tone="dark"]) .site-nav {
 .entrance-scene {
   position: absolute;
   inset: 0;
-  transform-origin: 50% 85%;
-  transform: scale(calc(1 + 0.12 * (1 - var(--rise))));
 }
 .entrance-box {
   position: absolute;
@@ -417,9 +418,43 @@ body:has([data-tone="dark"]) .site-nav {
   pointer-events: none;
   user-select: none;
 }
-.entrance[data-motion="on"] .entrance-scene,
 .entrance[data-motion="on"] .entrance-name {
-  will-change: transform;
+  will-change: transform, opacity;
+}
+@keyframes entrance-rise {
+  from { transform: translate(-50%, 30cqh); }
+  to { transform: translate(-50%, 0); }
+}
+@keyframes entrance-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes entrance-cue {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* The same curve as the script's (easeOutCubic over the first 70% of the scroll room; the name comes up
+   over its first moments, still behind the deck; the hint fades over the first 12%) */
+@supports (animation-timeline: view()) {
+  .entrance[data-motion="on"] {
+    view-timeline: --entrance block;
+  }
+  .entrance[data-motion="on"] .entrance-name {
+    animation-name: entrance-rise, entrance-show;
+    animation-duration: auto, auto;
+    animation-fill-mode: both, both;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+    animation-timeline: --entrance, --entrance;
+    animation-range: contain 0% contain 70%, contain 0% contain 1.2%;
+  }
+  .entrance[data-motion="on"] .entrance-cue {
+    animation-name: entrance-cue;
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --entrance;
+    animation-range: contain 0% contain 12%;
+  }
 }
 /* Arabic by default, in the brass the watermark wore; ?name=en sets it in English */
 .entrance-name-ar {
@@ -508,6 +543,10 @@ body:has([data-tone="dark"]) .site-nav {
   transform-origin: 0 0;
 }
 .about-layer { position: absolute; max-width: none; }
+/* Each part its own layer, so moving and scaling the camera only moves pictures already drawn; a phone
+   never redraws them as you scroll */
+.about-intro[data-motion="on"] .about-canvas,
+.about-intro[data-motion="on"] .about-layer { will-change: transform; }
 @media (min-width: 1024px) {
   .about-intro[data-motion="on"] { padding-top: 0; }
   .about-intro[data-motion="on"] .about-grid { align-items: stretch; }

@@ -136,7 +136,6 @@ export function AboutIntro() {
         }
         portrait.style.clipPath = `polygon(${pts.join(",")})`
       }
-      portrait.style.transform = `translate(-50%, -50%) scale(${(1.06 - 0.06 * open).toFixed(4)})`
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -146,30 +145,44 @@ export function AboutIntro() {
       onScroll()
     }
 
-    // The parts load only now, after the page's text and portrait, and the camera takes over only once
-    // every part is ready and the visitor has not already scrolled into the scene; otherwise the
-    // portrait simply stays, as it always was. The hand-over is a short crossfade, never a blank.
+    // The parts load only now, after the page's text and portrait, and the camera takes over as soon as
+    // every part is in, wherever the visitor is in the scene (1 Dec: it used to give up if they had
+    // already scrolled, and a phone that scrolls straight away saw only the portrait, held still). The
+    // hand-over is a short crossfade, never a blank. A part that loads but will not decode up front
+    // (some phones refuse decode() for a picture that is not yet showing) still counts as in.
     const imgs = [...section.querySelectorAll<HTMLImageElement>(".about-camera img")]
     let cancelled = false
     let swapTimer = 0
+    const arrived = (img: HTMLImageElement) =>
+      new Promise<boolean>((res) => {
+        const settle = () => img.decode().then(() => res(true), () => res(img.naturalWidth > 0))
+        if (img.complete && img.naturalWidth > 0) settle()
+        else {
+          img.addEventListener("load", settle, { once: true })
+          img.addEventListener("error", () => res(false), { once: true })
+        }
+      })
     for (const img of imgs) img.src = img.dataset.src!
-    Promise.all(imgs.map((img) => img.decode())).then(
-      () => {
-        if (cancelled) return
-        measure()
-        if (progress() > 0.01) return
-        ready = true
-        swapping = true
+    Promise.all(imgs.map(arrived)).then((ok) => {
+      if (cancelled || !ok.every(Boolean)) return
+      measure()
+      ready = true
+      // Past the point where the aperture has fully opened, the camera has already gone and the portrait
+      // shows whole: no crossfade, the camera is simply there if they scroll back up
+      if (progress() >= 0.8) {
         update()
         section.setAttribute("data-camera", "ready")
-        portrait.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out" })
-        swapTimer = window.setTimeout(() => {
-          swapping = false
-          update()
-        }, 250)
-      },
-      () => {},
-    )
+        return
+      }
+      swapping = true
+      update()
+      section.setAttribute("data-camera", "ready")
+      portrait.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out" })
+      swapTimer = window.setTimeout(() => {
+        swapping = false
+        update()
+      }, 250)
+    })
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onResize)
     return () => {
