@@ -29,8 +29,15 @@ const BOOT =
   's.setAttribute("data-motion","on")}catch(e){}})(document.currentScript.parentElement)'
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// The same curves as the CSS keyframes in globals.css (about-part, about-frame, about-fall)
+const easeInOut = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+// Shares of the scene's scroll room: apart by APART, the aperture open by OPEN, the camera gone FADE after APART
+const APART = 0.55
+const OPEN = 0.85
+const FADE = 0.16
+// Where the browser runs scroll-tied animations itself, it moves the parts and the framing (globals.css)
+const BROWSER_DRIVEN = typeof CSS !== "undefined" && CSS.supports("animation-timeline: view()")
 
 // Framing, in the render's own units (a 1200 square): the assembled camera fills most of the column;
 // taken apart, the whole spread fits; as the aperture opens, the iris glides to the centre.
@@ -77,15 +84,33 @@ export function AboutIntro() {
     let raf = 0
     let ready = false
     let swapping = false
-    let S = 0
+    let k0 = 0
+    let k1 = 0
+    let pw = 0
+    let ph = 0
+    let clip = ""
 
     let pinTop = 0
     let pinMargin = 0
+    // Sizes are read here, on load and resize, never while scrolling (a read after the frame's writes
+    // would make a phone lay the page out again mid-frame)
     const measure = () => {
-      S = Math.min(visual.clientWidth, visual.clientHeight)
+      const S = Math.min(visual.clientWidth, visual.clientHeight)
       const cs = getComputedStyle(pin)
       pinTop = parseFloat(cs.top) || 0
       pinMargin = parseFloat(cs.marginTop) || 0
+      pw = portrait.offsetWidth
+      ph = portrait.offsetHeight
+      k0 = (0.78 * S) / Math.max(A.w, A.h)
+      k1 = (0.94 * S) / Math.max(SPREAD.w, SPREAD.h)
+      // the framing at its three stops, for the CSS keyframes: assembled, apart, and on the iris
+      const v: Record<string, string> = {
+        "--k0": k0.toFixed(4), "--k1": k1.toFixed(4), "--k2": (k1 * 1.35).toFixed(4),
+        "--c0x": `${-ASSEMBLED_CENTRE[0]}px`, "--c0y": `${-ASSEMBLED_CENTRE[1]}px`,
+        "--c1x": `${-SPREAD.cx}px`, "--c1y": `${-SPREAD.cy}px`,
+        "--c2x": `${-IRIS_OUT[0]}px`, "--c2y": `${-IRIS_OUT[1]}px`,
+      }
+      for (const [name, value] of Object.entries(v)) canvas.style.setProperty(name, value)
     }
     // 0 when the picture first pins, 1 when the scene's scroll room is used up
     const progress = () => {
@@ -98,32 +123,35 @@ export function AboutIntro() {
       raf = 0
       if (!ready) return
       const p = progress()
-      const e = easeInOut(clamp(p / 0.5)) // the camera comes apart
-      const open = easeOut(clamp((p - 0.5) / 0.3)) // the aperture opens on the portrait
-      const fade = clamp((p - 0.5) / 0.16) // the camera falls away as the aperture opens
+      const e = easeInOut(clamp(p / APART)) // the camera comes apart
+      const open = easeOut(clamp((p - APART) / (OPEN - APART))) // the aperture opens on the portrait
+      const fade = clamp((p - APART) / FADE) // the camera falls away as the aperture opens
 
-      const k0 = (0.78 * S) / Math.max(A.w, A.h)
-      const k1 = (0.94 * S) / Math.max(SPREAD.w, SPREAD.h)
       const k = (k0 + (k1 - k0) * e) * (1 + 0.35 * open)
       const sx = ASSEMBLED_CENTRE[0] + (SPREAD.cx - ASSEMBLED_CENTRE[0]) * e
       const sy = ASSEMBLED_CENTRE[1] + (SPREAD.cy - ASSEMBLED_CENTRE[1]) * e
       const cx = sx + (IRIS_OUT[0] - sx) * open
       const cy = sy + (IRIS_OUT[1] - sy) * open
-      canvas.style.transform = `translate(${(-cx * k).toFixed(2)}px, ${(-cy * k).toFixed(2)}px) scale(${k.toFixed(4)})`
-      canvas.style.opacity = (1 - fade).toFixed(3)
-      // The full render stands in for the assembled camera; the separate parts take over as it opens
-      still.style.opacity = (1 - clamp(e / 0.06)).toFixed(3)
-      for (const el of layers) {
-        const dx = Number(el.dataset.dx) * e
-        const dy = Number(el.dataset.dy) * e
-        el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`
+      if (!BROWSER_DRIVEN) {
+        canvas.style.transform = `scale(${k.toFixed(4)}) translate(${(-cx).toFixed(2)}px, ${(-cy).toFixed(2)}px)`
+        canvas.style.opacity = (1 - fade).toFixed(3)
+        // The full render stands in for the assembled camera; the separate parts take over as it opens
+        still.style.opacity = (1 - clamp(e / 0.06)).toFixed(3)
+        for (const el of layers) {
+          const dx = Number(el.dataset.dx) * e
+          const dy = Number(el.dataset.dy) * e
+          el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`
+        }
       }
       // A seven-sided aperture opens on the portrait where the iris is, until it clears every corner
       if (swapping) return
-      const w = portrait.offsetWidth
-      const h = portrait.offsetHeight
+      const w = pw
+      const h = ph
+      let next: string
       if (open >= 1) {
-        portrait.style.clipPath = "none"
+        next = "none"
+      } else if (open <= 0) {
+        next = "polygon(0 0, 0 0, 0 0)"
       } else {
         const ox = w / 2 + (IRIS_OUT[0] - cx) * k
         const oy = h / 2 + (IRIS_OUT[1] - cy) * k
@@ -134,7 +162,12 @@ export function AboutIntro() {
           const a = -Math.PI / 2 + (i * 2 * Math.PI) / 7 + open * 0.5
           pts.push(`${(ox + R * Math.cos(a)).toFixed(1)}px ${(oy + R * Math.sin(a)).toFixed(1)}px`)
         }
-        portrait.style.clipPath = `polygon(${pts.join(",")})`
+        next = `polygon(${pts.join(",")})`
+      }
+      // before the aperture opens and after it has, the clip stays put: written once, not every frame
+      if (next !== clip) {
+        portrait.style.clipPath = next
+        clip = next
       }
     }
     const onScroll = () => {
@@ -176,7 +209,7 @@ export function AboutIntro() {
       ready = true
       // Past the point where the aperture has fully opened, the camera has already gone and the portrait
       // shows whole: no crossfade, the camera is simply there if they scroll back up
-      if (progress() >= 0.8) {
+      if (progress() >= OPEN) {
         update()
         section.setAttribute("data-camera", "ready")
         return
@@ -251,7 +284,7 @@ export function AboutIntro() {
                       decoding="async"
                       data-dx={l.dx}
                       data-dy={l.dy}
-                      style={{ left: l.x, top: l.y, width: l.w, height: l.h }}
+                      style={{ left: l.x, top: l.y, width: l.w, height: l.h, "--dx": `${l.dx}px`, "--dy": `${l.dy}px` } as React.CSSProperties}
                     />
                   ))}
                   {/* eslint-disable-next-line @next/next/no-img-element */}

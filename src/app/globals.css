@@ -507,14 +507,25 @@ body:has([data-tone="dark"]) .site-nav {
 
 /* ─── About: the camera (about-intro.tsx) ───
    Still by default: today's title, intro and framed portrait. With data-motion="on" the picture column
-   gets two screens of scroll and its picture pins; the camera shows only once its parts have loaded
-   (data-camera="ready"), and the script moves the parts, the framing and the aperture on the portrait. */
+   gets its scroll room and its picture pins; the camera shows only once its parts have loaded
+   (data-camera="ready"). Then scroll takes it apart over the first 55% of the room, the aperture opens
+   on the portrait by 85%, and the portrait holds. Where the browser can tie animations to scroll
+   (animation-timeline), it moves the parts and the framing itself, with no script as you scroll, and
+   the script only draws the aperture; elsewhere the script does all of it, on the same curves.
+   (1 Dec: the room was 2.3 screens and the parts came apart in half a screen, so one flick of a phone
+   played it all at once; it is 3.4 screens now, on a gentler curve.) */
 .about-camera { display: none; }
-.about-intro[data-motion="on"] .about-scene { height: 230lvh; }
+.about-intro[data-motion="on"] {
+  --scene-h: 340lvh;
+  --pin-top: 64px;
+  --pin-margin: 0px;
+}
+.about-intro[data-motion="on"] .about-scene { height: var(--scene-h); }
 .about-intro[data-motion="on"] .about-pin {
   position: sticky;
-  top: 64px;
-  height: calc(100lvh - 64px);
+  top: var(--pin-top);
+  margin-top: var(--pin-margin);
+  height: calc(100lvh - var(--pin-top));
 }
 .about-intro[data-motion="on"] .about-visual { position: relative; height: 100%; }
 .about-intro[data-motion="on"] .about-portrait {
@@ -547,6 +558,37 @@ body:has([data-tone="dark"]) .site-nav {
    never redraws them as you scroll */
 .about-intro[data-motion="on"] .about-canvas,
 .about-intro[data-motion="on"] .about-layer { will-change: transform; }
+/* The scene's own progress: 0 when the picture pins, 1 when it lets go (the script's progress()) */
+@keyframes about-part {
+  from { transform: translate(0, 0); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  55%, to { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes about-still {
+  from { opacity: 1; }
+  8.7%, to { opacity: 0; }
+}
+@keyframes about-frame {
+  from { transform: scale(var(--k0)) translate(var(--c0x), var(--c0y)); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  55% { transform: scale(var(--k1)) translate(var(--c1x), var(--c1y)); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
+  85%, to { transform: scale(var(--k2)) translate(var(--c2x), var(--c2y)); }
+}
+@keyframes about-fall {
+  from, 55% { opacity: 1; }
+  71%, to { opacity: 0; }
+}
+@supports (animation-timeline: view()) {
+  .about-intro[data-motion="on"] .about-scene { view-timeline: --about block; }
+  .about-intro[data-camera="ready"] :is(.about-canvas, .about-layer) {
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --about;
+    animation-range: cover calc(100lvh + var(--pin-margin) - var(--pin-top)) cover var(--scene-h);
+  }
+  .about-intro[data-camera="ready"] .about-layer { animation-name: about-part; }
+  .about-intro[data-camera="ready"] .about-still { animation-name: about-still; }
+  .about-intro[data-camera="ready"] .about-canvas { animation-name: about-frame, about-fall; }
+}
 @media (min-width: 1024px) {
   .about-intro[data-motion="on"] { padding-top: 0; }
   .about-intro[data-motion="on"] .about-grid { align-items: stretch; }
@@ -559,7 +601,7 @@ body:has([data-tone="dark"]) .site-nav {
     flex-direction: column;
     justify-content: center;
   }
-  .about-intro[data-motion="on"] .about-pin { top: 76px; margin-top: 76px; height: calc(100lvh - 76px); }
+  .about-intro[data-motion="on"] { --pin-top: 76px; --pin-margin: 76px; }
 }
 
 /* Home hero entrance (hero.tsx) */
