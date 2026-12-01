@@ -14,7 +14,7 @@ No AI anywhere. The photograph's pixels are never changed.
   `python3 -I entrance_matte.py <original.jpg> <outdir>`, then save the wide matte at 2400 x 1600 and the
   tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*.webp`.
 
-## The About camera (src/components/about/about-intro.tsx)
+## The About camera (src/components/about/about-intro.tsx; live 1 Dec, then replaced by the pull, kept as `SCENES.camera`)
 
 - `camera_scene.py` models a rangefinder-style camera from primitives in Blender 5.3 and renders it
   with Cycles from a fixed orthographic camera:
@@ -24,7 +24,7 @@ No AI anywhere. The photograph's pixels are never changed.
   checks that the stacked parts match the full renders. `src/components/about/camera-layout.ts` is that
   layout halved to the 1200-unit frame the page uses.
 
-## The About espresso pull (option on Review, src/components/about/about-intro.tsx)
+## The About espresso pull (src/components/about/about-intro.tsx; live since 1 Dec, Maz's pick)
 
 - `espresso_pull.py` models a group head, a portafilter with two spouts, two streams of espresso and a
   black cup on its saucer from primitives in Blender 5.3, and renders them with Cycles from a fixed
@@ -62,4 +62,4 @@ domain, no email binding, no secrets), so it cannot touch maz.gallery:
 `npx opennextjs-cloudflare build -c wrangler.review.jsonc`, then `node scripts/check-build-secrets.mjs`, then
 `npx opennextjs-cloudflare deploy -c wrangler.review.jsonc`. Build from a clean `.next`: an old cache can
 serve a stale stylesheet. Delete the Worker (`npx wrangler delete --name maz-gallery-review`) once the
-prototypes are decided.
+prototypes are decided (done 1 Dec, after the pull went live).
