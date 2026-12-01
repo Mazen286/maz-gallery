@@ -3,12 +3,79 @@
 import { useEffect, useRef } from "react"
 import Image from "next/image"
 import { CAMERA } from "./camera-layout"
+import { PULL } from "./pull-layout"
 
 // The About page's opening: the title, the intro and the portrait, as they have always been. For
-// visitors who allow motion, the picture column first holds a camera (a 3D model rendered on the Mac,
-// no AI, 11 parts, about 200 KB in all); scrolling takes it apart along the lens, then a seven-bladed
-// aperture opens on the portrait and the camera falls away, ending exactly where the page always was.
-// Until the camera has loaded, the portrait shows as before, so nothing waits on it.
+// visitors who allow motion, the picture column first holds an object rendered on the Mac (a 3D model,
+// no AI): either the camera, which scrolling takes apart, or an espresso machine pulling a shot, which
+// scrolling pours into the cup. Then the portrait opens out of it (through the camera's seven-bladed
+// aperture, or out of the coffee's crema) and the object falls away, ending exactly where the page
+// always was. Until the object has loaded, the portrait shows as before, so nothing waits on it.
+
+// Each object: its rendered layers (layout written by its render script, in a 1200 square), where its
+// pictures live, and the shape the portrait opens through: the iris (a point, a heptagon grows from it)
+// or the crema (an ellipse on screen, x, y, half-width, half-height, which grows from its own size).
+// A layer either travels in a straight line as the object comes apart (dx, dy, the camera's parts) or
+// follows a track: stops [progress, y offset, scale, opacity] with straight lines between them (the
+// pull's streams and coffee). A layer with children is a window that clips them.
+type Box = { x: number; y: number; w: number; h: number }
+type Part = Box & {
+  name: string
+  dx?: number
+  dy?: number
+  origin?: readonly number[]
+  track?: readonly (readonly number[])[]
+  children?: readonly Part[]
+}
+type Scene = {
+  size: number
+  assembled: Box
+  focus?: Box
+  layers: readonly Part[]
+  dir: string
+  // a full render that stands in for the assembled object until its parts move (the camera's)
+  still: boolean
+  reveal: { kind: "iris" | "crema"; out: readonly number[] }
+}
+const SCENES = {
+  camera: { ...CAMERA, dir: "/images/about/camera", still: true, reveal: { kind: "iris", out: CAMERA.iris[1] } },
+  pull: { ...PULL, dir: "/images/about/pull", still: false, reveal: { kind: "crema", out: PULL.reveal } },
+} satisfies Record<string, Scene>
+const OBJECT: Scene = SCENES.pull
+
+// The layers that follow tracks, numbered; the browser runs each track as scroll-driven keyframes
+// (written here, from the same numbers the fallback script reads)
+const TRACKED: Part[] = []
+const collect = (ls: readonly Part[]) => {
+  for (const l of ls) {
+    if (l.track) TRACKED.push(l)
+    if (l.children) collect(l.children)
+  }
+}
+collect(OBJECT.layers)
+const stopCss = (s: readonly number[]) => `transform:translate(0,${s[1]}px) scale(${s[2]});opacity:${s[3]}`
+const TRACK_CSS = TRACKED.length
+  ? "@supports (animation-timeline: view()) {" +
+    TRACKED.map(
+      (l, i) =>
+        `@keyframes about-track-${i}{${l.track!.map((s) => `${+(s[0] * 100).toFixed(2)}%{${stopCss(s)}}`).join("")}}` +
+        `.about-intro[data-camera="ready"] .about-layer[data-track="${i}"]{animation-name:about-track-${i}}`,
+    ).join("") +
+    '.about-intro[data-camera="ready"] .about-layer[data-static]{animation-name:none}}'
+  : ""
+// A track's value at p: [y offset, scale, opacity]
+function sample(track: readonly (readonly number[])[], p: number) {
+  for (let i = 1; i < track.length; i++) {
+    const a = track[i - 1]
+    const b = track[i]
+    if (p <= b[0]) {
+      const t = b[0] > a[0] ? Math.max(0, (p - a[0]) / (b[0] - a[0])) : 1
+      return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]
+    }
+  }
+  const z = track[track.length - 1]
+  return [z[1], z[2], z[3]]
+}
 
 function boot(s: HTMLElement) {
   try {
@@ -39,19 +106,60 @@ const FADE = 0.16
 // Where the browser runs scroll-tied animations itself, it moves the parts and the framing (globals.css)
 const BROWSER_DRIVEN = typeof CSS !== "undefined" && CSS.supports("animation-timeline: view()")
 
-// Framing, in the render's own units (a 1200 square): the assembled camera fills most of the column;
-// taken apart, the whole spread fits; as the aperture opens, the iris glides to the centre.
-const A = CAMERA.assembled
+// Framing, in the render's own units (a 1200 square): the assembled object fills most of the column;
+// taken apart, the whole spread fits; as the portrait opens, the opening glides to the centre.
+const A = OBJECT.assembled
 const ASSEMBLED_CENTRE = [A.x + A.w / 2, A.y + A.h / 2]
-const IRIS_OUT = CAMERA.iris[1]
+const IRIS_OUT = OBJECT.reveal.out
 const SPREAD = (() => {
+  // the pull frames its pour; the camera frames its parts, spread out
+  const f = OBJECT.focus
+  if (f) return { cx: f.x + f.w / 2, cy: f.y + f.h / 2, w: f.w, h: f.h }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-  for (const l of CAMERA.layers) {
-    x0 = Math.min(x0, l.x + l.dx); y0 = Math.min(y0, l.y + l.dy)
-    x1 = Math.max(x1, l.x + l.dx + l.w); y1 = Math.max(y1, l.y + l.dy + l.h)
+  for (const l of OBJECT.layers) {
+    const dx = l.dx ?? 0
+    const dy = l.dy ?? 0
+    x0 = Math.min(x0, l.x + dx); y0 = Math.min(y0, l.y + dy)
+    x1 = Math.max(x1, l.x + dx + l.w); y1 = Math.max(y1, l.y + dy + l.h)
   }
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }
 })()
+
+// One rendered layer: a picture, or a window holding pictures
+function Layer({ l }: { l: Part }) {
+  const i = TRACKED.indexOf(l)
+  const moves = i >= 0 ? { "data-track": i } : l.dx !== undefined ? { "data-dx": l.dx, "data-dy": l.dy } : { "data-static": "" }
+  const style = {
+    left: l.x,
+    top: l.y,
+    width: l.w,
+    height: l.h,
+    ...(l.dx !== undefined && { "--dx": `${l.dx}px`, "--dy": `${l.dy}px` }),
+    ...(l.origin && { transformOrigin: `${l.origin[0]}px ${l.origin[1]}px` }),
+  } as React.CSSProperties
+  if (l.children) {
+    return (
+      <div className="about-layer overflow-hidden" style={style} {...moves}>
+        {l.children.map((c) => (
+          <Layer key={c.name} l={c} />
+        ))}
+      </div>
+    )
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="about-layer"
+      data-src={`${OBJECT.dir}/${l.name}.webp`}
+      alt=""
+      width={l.w}
+      height={l.h}
+      decoding="async"
+      style={style}
+      {...moves}
+    />
+  )
+}
 
 function Currently({ className }: { className: string }) {
   return (
@@ -78,9 +186,10 @@ export function AboutIntro() {
     const pin = section.querySelector<HTMLElement>(".about-pin")!
     const visual = section.querySelector<HTMLElement>(".about-visual")!
     const canvas = section.querySelector<HTMLElement>(".about-canvas")!
-    const still = section.querySelector<HTMLElement>(".about-still")!
+    const still = section.querySelector<HTMLElement>(".about-still")
     const portrait = section.querySelector<HTMLElement>(".about-portrait")!
-    const layers = [...section.querySelectorAll<HTMLElement>(".about-layer:not(.about-still)")]
+    const parts = [...section.querySelectorAll<HTMLElement>(".about-layer[data-dx]")]
+    const tracked = [...section.querySelectorAll<HTMLElement>(".about-layer[data-track]")]
     let raf = 0
     let ready = false
     let swapping = false
@@ -136,14 +245,19 @@ export function AboutIntro() {
         canvas.style.transform = `scale(${k.toFixed(4)}) translate(${(-cx).toFixed(2)}px, ${(-cy).toFixed(2)}px)`
         canvas.style.opacity = (1 - fade).toFixed(3)
         // The full render stands in for the assembled camera; the separate parts take over as it opens
-        still.style.opacity = (1 - clamp(e / 0.06)).toFixed(3)
-        for (const el of layers) {
+        if (still) still.style.opacity = (1 - clamp(e / 0.06)).toFixed(3)
+        for (const el of tracked) {
+          const [y, s, o] = sample(TRACKED[Number(el.dataset.track)].track!, p)
+          el.style.transform = `translate(0, ${y.toFixed(2)}px) scale(${s.toFixed(4)})`
+          el.style.opacity = o.toFixed(3)
+        }
+        for (const el of parts) {
           const dx = Number(el.dataset.dx) * e
           const dy = Number(el.dataset.dy) * e
           el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`
         }
       }
-      // A seven-sided aperture opens on the portrait where the iris is, until it clears every corner
+      // The portrait opens where the iris (or the crema) is, until the opening clears every corner
       if (swapping) return
       const w = pw
       const h = ph
@@ -152,6 +266,17 @@ export function AboutIntro() {
         next = "none"
       } else if (open <= 0) {
         next = "polygon(0 0, 0 0, 0 0)"
+      } else if (OBJECT.reveal.kind === "crema") {
+        // the crema becomes the portrait: an ellipse of the crema's own size and shape, growing until it
+        // clears every corner, the portrait coming up in it over the first moments
+        const ox = w / 2 + (IRIS_OUT[0] - cx) * k
+        const oy = h / 2 + (IRIS_OUT[1] - cy) * k
+        const rx0 = IRIS_OUT[2] * k
+        const b = IRIS_OUT[3] / IRIS_OUT[2]
+        const far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ox, (y - oy) / b)))
+        const rx = rx0 + (far - rx0) * open * open
+        next = `ellipse(${rx.toFixed(1)}px ${(rx * b).toFixed(1)}px at ${ox.toFixed(1)}px ${oy.toFixed(1)}px)`
+        portrait.style.opacity = clamp(open / 0.12).toFixed(3)
       } else {
         const ox = w / 2 + (IRIS_OUT[0] - cx) * k
         const oy = h / 2 + (IRIS_OUT[1] - cy) * k
@@ -168,6 +293,7 @@ export function AboutIntro() {
       if (next !== clip) {
         portrait.style.clipPath = next
         clip = next
+        if (open >= 1 || open <= 0) portrait.style.opacity = ""
       }
     }
     const onScroll = () => {
@@ -237,6 +363,7 @@ export function AboutIntro() {
   return (
     <section ref={ref} className="about-intro pb-20 pt-28 sm:pb-28 sm:pt-36" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      {TRACK_CSS && <style dangerouslySetInnerHTML={{ __html: TRACK_CSS }} />}
       <div className="about-grid mx-auto grid max-w-[1312px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:px-12">
         <div className="about-text">
           <div className="about-text-inner">
@@ -272,31 +399,21 @@ export function AboutIntro() {
               </figure>
               <div className="about-camera" aria-hidden="true">
                 <div className="about-canvas">
-                  {CAMERA.layers.map((l) => (
+                  {OBJECT.layers.map((l) => (
+                    <Layer key={l.name} l={l} />
+                  ))}
+                  {OBJECT.still && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      key={l.name}
-                      className="about-layer"
-                      data-src={`/images/about/camera/${l.name}.webp`}
+                      className="about-layer about-still"
+                      data-src={`${OBJECT.dir}/assembled.webp`}
                       alt=""
-                      width={l.w}
-                      height={l.h}
+                      width={A.w}
+                      height={A.h}
                       decoding="async"
-                      data-dx={l.dx}
-                      data-dy={l.dy}
-                      style={{ left: l.x, top: l.y, width: l.w, height: l.h, "--dx": `${l.dx}px`, "--dy": `${l.dy}px` } as React.CSSProperties}
+                      style={{ left: A.x, top: A.y, width: A.w, height: A.h }}
                     />
-                  ))}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    className="about-layer about-still"
-                    data-src="/images/about/camera/assembled.webp"
-                    alt=""
-                    width={A.w}
-                    height={A.h}
-                    decoding="async"
-                    style={{ left: A.x, top: A.y, width: A.w, height: A.h }}
-                  />
+                  )}
                 </div>
               </div>
             </div>

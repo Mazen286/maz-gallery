@@ -24,6 +24,21 @@ No AI anywhere. The photograph's pixels are never changed.
   checks that the stacked parts match the full renders. `src/components/about/camera-layout.ts` is that
   layout halved to the 1200-unit frame the page uses.
 
+## The About espresso pull (option on Review, src/components/about/about-intro.tsx)
+
+- `espresso_pull.py` models a group head, a portafilter with two spouts, two streams of espresso and a
+  black cup on its saucer from primitives in Blender 5.3, and renders them with Cycles from a fixed
+  orthographic camera: `blender -b -P espresso_pull.py -- layers <dir> 2400 96` (each layer alone, plus
+  layers.json with the numbers the page needs), `-- still <dir> 900 32 <level>` for a look at one moment,
+  and `-- meta <dir> 2400` to rewrite only the numbers. `ONLY=stream_thin` re-renders just that layer.
+- The page stacks seven pictures: the cup and saucer, the coffee's surface (crema, with the dark first
+  coffee over it), the two streams (running, and their thin last moments), the half of the cup nearer
+  the viewer, and the machine. The surface is drawn once, full, then moved and scaled to each level as
+  the cup fills. Each stream sits in a window whose bottom edge is where it meets the coffee.
+- `espresso_pull_pack.py <dir> <out> src/components/about/pull-layout.ts` crops and saves the WebPs,
+  works out each layer's track over the scroll (when the streams start and stop, how fast the cup
+  fills), writes the layout, and checks the stack (check_track.jpg, check_full.jpg).
+
 ## The review copy (for Review only, never the live site)
 
 The prototypes were shown to Maz on a separate Worker, `maz-gallery-review`, at its workers.dev address.
