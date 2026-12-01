@@ -1,9 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Image from "next/image"
+import { useEffect, useRef, useState } from "react"
+import { preload } from "react-dom"
+import { getImageProps } from "next/image"
 import Link from "next/link"
 import { useTimeTheme, type TimeOfDay } from "@/hooks/use-time-theme"
+import { GALLERY, photoSlug } from "@/lib/gallery"
 
 const GREETINGS: Record<TimeOfDay, string> = {
   morning: "Good morning. The gallery just opened.",
@@ -16,123 +18,225 @@ const GREETINGS: Record<TimeOfDay, string> = {
 // another room within the site, everything is already in place.
 let entrancePlayed = false
 
-// Staggered entrance: each block rises into place once, then everything is still.
-// CSS animations (heroRise, heroSettle in globals.css) start on first paint, so
-// the name and portrait never wait for the page's JavaScript; with reduced
-// motion every animation finishes at once.
 function entrance(play: boolean, delay: number): React.CSSProperties {
   return play ? { animation: `heroRise 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms both` } : {}
 }
 
+// Maz's night photograph of the Abdoun Bridge in Amman, from his own 6000 px Lightroom export, never
+// altered. Phones held upright get a tall crop of the same file (so they download a sharp picture of
+// the bridge, not a wide one they would only see the middle of); everything else gets the whole frame.
+// Each picture has a sky matte made from the photograph itself (abdoun-sky-*.webp): the name is drawn
+// between the photograph and a masked copy of it, so the pylons, cables and deck stay in front.
+const BRIDGE = GALLERY.find((img) => img.src === "/images/gallery/Jordan-3.jpg")
+const TALL_MEDIA = "(max-aspect-ratio: 4/5)"
+// A phone shows only the middle 70% of the tall crop's width, so it asks for one size down (1080 px
+// on a 3x phone): about 2 image pixels per point on what is seen, and no heavier than the old portrait.
+const TALL_SIZES = "90vw"
+// A large screen asks for one size down too (2048 px on a retina laptop, about 190 KB, not 460 KB)
+const WIDE_SIZES = "(min-width: 1280px) 70vw, 100vw"
+const common = { alt: "", sizes: "100vw", fetchPriority: "high" as const, loading: "eager" as const }
+const {
+  props: { srcSet: wideSrcSet, src: wideSrc },
+} = getImageProps({ ...common, src: "/images/entrance/abdoun-bridge-wide.jpg", width: 3840, height: 2560 })
+const {
+  props: { srcSet: tallSrcSet, ...tallRest },
+} = getImageProps({ ...common, src: "/images/entrance/abdoun-bridge-tall.jpg", width: 1980, height: 3000 })
+
+function BridgePicture({ className, alt }: { className: string; alt: string }) {
+  return (
+    <picture>
+      <source media={TALL_MEDIA} srcSet={tallSrcSet} sizes={TALL_SIZES} />
+      <source srcSet={wideSrcSet} sizes={WIDE_SIZES} />
+      <img {...tallRest} alt={alt} className={className} />
+    </picture>
+  )
+}
+
+// Decides, before the first paint, whether the scene moves: only for visitors who have not asked for
+// reduced motion or reduced data. Until it has run, the entrance is the still, finished picture, so
+// without JavaScript nothing waits on an animation. ?name=en shows the name in English and
+// ?motion=off shows the still, for comparing on Review.
+function boot(s: HTMLElement) {
+  try {
+    s.setAttribute("data-booted", "")
+    const q = new URLSearchParams(location.search)
+    if (q.get("name") === "en") s.setAttribute("data-name", "en")
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    // A phone held sideways is too short for the pinned scene; it gets the still picture
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches && !c?.saveData && innerHeight >= 560 && q.get("motion") !== "off") {
+      s.setAttribute("data-motion", "on")
+    }
+  } catch {}
+}
+// The same, inline, so it runs while the HTML is parsed. A navigation inside the site skips it; the
+// effect below runs boot() then, under the page change's dim. Keep the two in step.
+const BOOT =
+  '(function(s){try{s.setAttribute("data-booted","");var q=new URLSearchParams(location.search);' +
+  'if(q.get("name")==="en")s.setAttribute("data-name","en");var c=navigator.connection;' +
+  'if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!(c&&c.saveData)&&innerHeight>=560&&q.get("motion")!=="off")' +
+  's.setAttribute("data-motion","on")}catch(e){}})(document.currentScript.parentElement)'
+
 export function Hero({ works, places }: { works: number; places: number }) {
+  // The photograph is the first screen's picture: ask for it from the page head, the right crop only
+  preload(tallRest.src, { as: "image", imageSrcSet: tallSrcSet, imageSizes: TALL_SIZES, fetchPriority: "high", media: TALL_MEDIA })
+  preload(wideSrc, { as: "image", imageSrcSet: wideSrcSet, imageSizes: WIDE_SIZES, fetchPriority: "high", media: `not all and ${TALL_MEDIA}` })
   const [play] = useState(() => !entrancePlayed)
   useEffect(() => {
     entrancePlayed = true
   }, [])
   const { period } = useTimeTheme()
+  const ref = useRef<HTMLElement>(null)
 
-  // The watermark itself, unchanged
-  const arabicName = (
-    <p
-      className="pointer-events-none absolute bottom-[8%] left-[3%] select-none font-semibold leading-none text-brass/20"
-      style={{ fontSize: "clamp(10rem, 28vw, 28rem)" }}
-      dir="rtl"
-      lang="ar"
-      aria-hidden="true"
-    >
-      مازن
-    </p>
-  )
+  // Scroll drives two numbers on the section, 0 at the top and 1 when the scene is complete:
+  // --rise (the name rises and the photograph settles back) and --cue (the scroll hint fades).
+  useEffect(() => {
+    const section = ref.current
+    if (!section) return
+    if (!section.hasAttribute("data-booted")) boot(section)
+    // The name shows only once the photograph and its sky matte are both in, in one step, so it never
+    // flashes on the bare wall or across the picture while they load (both versions, still and moving).
+    const photo = section.querySelector<HTMLImageElement>(".entrance-photo")
+    let skyCancelled = false
+    let skyTimer = 0
+    const photoIn = new Promise<void>((res) => {
+      if (!photo || (photo.complete && photo.naturalWidth > 0)) res()
+      else {
+        photo.addEventListener("load", () => res(), { once: true })
+        photo.addEventListener("error", () => res(), { once: true })
+      }
+    })
+    photoIn
+      .then(() => {
+        // CSS fetches masks in CORS mode; matching it lets the stylesheet reuse this download
+        const matte = new Image()
+        matte.crossOrigin = "anonymous"
+        matte.src = matchMedia(TALL_MEDIA).matches ? "/images/entrance/abdoun-sky-tall.webp" : "/images/entrance/abdoun-sky-wide.webp"
+        return matte.decode().catch(() => {})
+      })
+      .then(() => {
+        if (skyCancelled) return
+        // Apply the matte first; show the name a moment later, once the masked copy has painted
+        section.setAttribute("data-sky", "")
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            skyTimer = window.setTimeout(() => {
+              if (!skyCancelled) section.setAttribute("data-named", "")
+            }, 120)
+          }),
+        )
+      })
+    const cleanupSky = () => {
+      skyCancelled = true
+      clearTimeout(skyTimer)
+    }
+    if (section.getAttribute("data-motion") !== "on") return cleanupSky
+    let raf = 0
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+    const update = () => {
+      raf = 0
+      const r = section.getBoundingClientRect()
+      const travel = r.height - window.innerHeight
+      const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1
+      section.style.setProperty("--rise", ease(Math.min(1, p / 0.7)).toFixed(4))
+      section.style.setProperty("--cue", Math.max(0, 1 - p / 0.12).toFixed(3))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cleanupSky()
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
 
   return (
-    <section id="hero" className="relative overflow-hidden bg-wall text-ivory">
-      {/* The Arabic name, still and faint, kept exactly as it was. On a computer it keeps its old frame: a box
-          one screen tall from the top of the entrance (the portrait used to fill exactly one screen), so its
-          bottom-[8%] lands where it always did, behind the name. On a phone the name and intro come first and
-          the portrait follows, so there it sits behind the intro block (below), never behind the photograph. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden h-[100svh] lg:block">
-        {arabicName}
-      </div>
+    <section ref={ref} id="hero" className="entrance relative bg-wall text-ivory" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      <div className="entrance-stage">
+        <div className="entrance-scene" aria-hidden="true">
+          <div className="entrance-box">
+            <BridgePicture className="entrance-photo" alt="" />
+            {/* The name in the sky, behind the bridge. The h1 below carries it for readers and search. */}
+            <p className="entrance-name entrance-name-ar" dir="rtl" lang="ar">
+              مازن
+            </p>
+            <p className="entrance-name entrance-name-en">MAZEN</p>
+            <BridgePicture className="entrance-photo entrance-fg" alt="" />
+          </div>
+        </div>
+        <div className="entrance-shade" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-[1312px] items-center gap-10 px-5 pb-16 pt-24 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-12 lg:pb-20 lg:pt-28">
-        {/* The portrait hangs in a mat at its own size, so it stays sharp on wide and dense screens */}
-        <figure className="mx-auto w-full max-w-[min(100%,calc(52svh*0.8))] sm:max-w-[420px] lg:order-last lg:mx-0 lg:ml-auto lg:max-w-[460px]">
-          <div
-            className="frame"
-            style={play ? { animation: "heroRise 1300ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both" } : undefined}
-          >
-            <div className="relative aspect-[4/5] overflow-hidden lg:aspect-[2/3]">
-              <Image
-                src="/images/hero-portrait.jpg"
-                alt="Mazen Abugharbieh, seated on concrete steps in a quilted navy jacket"
-                fill
-                preload
-                className="object-cover object-[center_22%]"
-                sizes="(min-width: 1024px) 440px, (min-width: 640px) 400px, 90vw"
-                style={play ? { animation: "heroSettle 2400ms cubic-bezier(0.22, 1, 0.36, 1) both" } : undefined}
-              />
+        <div className="entrance-copy">
+          <div className="mx-auto max-w-[1312px] px-5 sm:px-8 lg:px-12">
+            <p className="label text-brass" style={entrance(play, 150)}>
+              The Entrance
+            </p>
+            <h1
+              className="mt-4 font-display font-normal leading-[0.95] tracking-[-0.02em]"
+              style={{ fontSize: "clamp(2.6rem, 5.6vw, 5rem)", ...entrance(play, 300) }}
+            >
+              Mazen <span className="italic text-ivory/90">Abugharbieh</span>
+            </h1>
+            <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p
+                  className="max-w-[34rem] font-display text-lg leading-relaxed text-ivory/85 sm:text-xl"
+                  style={entrance(play, 550)}
+                >
+                  A data analyst in San Diego who takes photographs. This is where the photographs live, with the
+                  stories behind them.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4" style={entrance(play, 800)}>
+                  <Link href="/gallery" className="btn btn-ivory">
+                    Enter the Gallery
+                  </Link>
+                  <Link href="/projects" className="link-arrow text-ivory">
+                    See what I build
+                  </Link>
+                </div>
+                <p
+                  className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-mist"
+                  style={entrance(play, 1000)}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <span className="size-1.5 rounded-full bg-teal" aria-hidden="true" />
+                    <span className="text-ivory">{GREETINGS[period]}</span>
+                  </span>
+                  <span>
+                    {works} works from {places} places
+                  </span>
+                  <Link
+                    href="/daily"
+                    className="underline decoration-mist-2/60 underline-offset-4 transition-colors hover:text-ivory"
+                  >
+                    Today&apos;s postcard is up
+                  </Link>
+                </p>
+              </div>
+              {BRIDGE && (
+                <Link
+                  href={`/gallery/${photoSlug(BRIDGE)}`}
+                  className="group hidden shrink-0 border-t border-wall-line pt-3 text-right lg:block"
+                  style={entrance(play, 1100)}
+                >
+                  <span className="block font-display text-[15px] italic text-ivory group-hover:underline">
+                    {BRIDGE.alt}
+                  </span>
+                  <span className="text-[13px] text-mist">Amman, Jordan</span>
+                </Link>
+              )}
             </div>
           </div>
-          <figcaption
-            className="mt-4 hidden items-baseline justify-between gap-4 border-t border-wall-line pt-3 sm:flex"
-            style={entrance(play, 1100)}
-          >
-            <span>
-              <span className="block font-display text-[15px] italic text-ivory">Portrait</span>
-            </span>
-            <span className="text-right text-[13px] text-mist-2">Analyst, photographer, founder</span>
-          </figcaption>
-        </figure>
-
-        {/* Name first: on a phone the entrance opens on who this is, the portrait just under it (owner, 26 Nov 2026) */}
-        <div className="relative order-first">
-          {/* On a phone and tablet: the same Arabic name, behind the intro block, the full width of the screen */}
-          <div aria-hidden="true" className="pointer-events-none absolute -inset-x-5 inset-y-0 -z-10 sm:-inset-x-8 lg:hidden">
-            {arabicName}
-          </div>
-          <p className="label text-brass" style={entrance(play, 150)}>
-            The Entrance
-          </p>
-
-          <h1
-            className="mt-5 font-display font-normal leading-[0.92] tracking-[-0.02em]"
-            style={{ fontSize: "clamp(3rem, 7.4vw, 6.75rem)", ...entrance(play, 300) }}
-          >
-            Mazen
-            <br />
-            <span className="italic text-ivory/90">Abugharbieh</span>
-          </h1>
-
-          <p
-            className="mt-7 max-w-[34rem] font-display text-lg leading-relaxed text-mist sm:text-xl"
-            style={entrance(play, 550)}
-          >
-            A data analyst in San Diego who takes photographs. This is where the photographs live, with the
-            stories behind them.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={entrance(play, 800)}>
-            <Link href="/gallery" className="btn btn-ivory">
-              Enter the Gallery
-            </Link>
-            <Link href="/projects" className="link-arrow text-ivory">
-              See what I build
-            </Link>
-          </div>
-
-          <p className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-mist" style={entrance(play, 1000)}>
-            <span className="inline-flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-teal" aria-hidden="true" />
-              <span className="text-ivory">{GREETINGS[period]}</span>
-            </span>
-            <span>
-              {works} works from {places} places
-            </span>
-            <Link href="/daily" className="underline decoration-mist-2/60 underline-offset-4 transition-colors hover:text-ivory">
-              Today&apos;s postcard is up
-            </Link>
-          </p>
         </div>
+
+        <p className="entrance-cue label text-mist" aria-hidden="true">
+          Scroll
+        </p>
       </div>
     </section>
   )

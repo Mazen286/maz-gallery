@@ -313,6 +313,216 @@ body:has([data-tone="dark"]) .site-nav {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ─── The entrance (hero.tsx) ───
+   One photograph, the name in its sky. Still by default: the finished picture, one screen tall. When
+   the boot script in hero.tsx marks the section data-motion="on" (motion allowed, not saving data),
+   the section grows to two screens, the stage pins, and scroll moves --rise from 0 to 1: the name rises
+   from behind the bridge into the sky while the photograph settles back from a slight push-in.
+   The photograph, its masked copy and the name share one box with the picture's exact proportions,
+   sized to cover the stage, so the name sits at the same place on the bridge on every screen. */
+.entrance {
+  --rise: 1;
+  --cue: 0;
+  --ratio: 1.5; /* abdoun-bridge-wide: 3840 x 2560 */
+  /* Where each name sits, in the photograph's own frame (top of the line box as a share of its height,
+     size as a share of its width): the ink runs from just under the header to the bridge deck. */
+  --ar-y: 5.8%;
+  --ar-size: 21.8cqw;
+  --en-y: 12%;
+  --en-size: 18cqw;
+}
+@media (max-aspect-ratio: 4/5) {
+  .entrance {
+    --ratio: 0.66; /* abdoun-bridge-tall: 1980 x 3000 */
+    --ar-y: 6.4%;
+    --ar-size: 35cqw;
+    --en-y: 11.6%;
+    --en-size: 15.8cqw;
+  }
+}
+.entrance-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: clip;
+  container-type: size;
+}
+.entrance[data-motion="on"] {
+  --rise: 0;
+  --cue: 1;
+  height: 200lvh;
+}
+.entrance[data-motion="on"] .entrance-stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+}
+.entrance-scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 85%;
+  transform: scale(calc(1 + 0.12 * (1 - var(--rise))));
+}
+.entrance-box {
+  position: absolute;
+  width: max(100cqw, calc(100cqh * var(--ratio)));
+  height: max(100cqh, calc(100cqw / var(--ratio)));
+  left: calc((100cqw - max(100cqw, calc(100cqh * var(--ratio)))) * 0.5);
+  top: calc((100cqh - max(100cqh, calc(100cqw / var(--ratio)))) * 0.15);
+  container-type: size;
+}
+@media (max-aspect-ratio: 4/5) {
+  .entrance-box {
+    top: calc((100cqh - max(100cqh, calc(100cqw / var(--ratio)))) * 0.5);
+  }
+}
+.entrance-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.entrance-fg {
+  -webkit-mask-image: url("/images/entrance/abdoun-sky-wide.webp");
+  mask-image: url("/images/entrance/abdoun-sky-wide.webp");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+@media (max-aspect-ratio: 4/5) {
+  .entrance-fg {
+    -webkit-mask-image: url("/images/entrance/abdoun-sky-tall.webp");
+    mask-image: url("/images/entrance/abdoun-sky-tall.webp");
+  }
+}
+/* The name waits for the photograph and its matte (hero.tsx sets data-sky once both are in, then
+   data-named a moment later), so it never shows on the bare wall or across the picture. When the scene moves, the matte is fetched only
+   after the photograph, never alongside it. Without JavaScript nothing is hidden. */
+.entrance[data-booted]:not([data-named]) .entrance-name { visibility: hidden; }
+/* Moving, the name starts wholly behind the bridge; it also starts transparent and comes up over the
+   first moments of the rise, while still behind the deck, so no loading order can show it early. */
+.entrance[data-motion="on"] .entrance-name { opacity: clamp(0, calc(var(--rise) * 20), 1); }
+.entrance[data-motion="on"]:not([data-sky]) .entrance-fg {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.entrance-name {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  transform: translate(-50%, calc((1 - var(--rise)) * 30cqh));
+  pointer-events: none;
+  user-select: none;
+}
+.entrance[data-motion="on"] .entrance-scene,
+.entrance[data-motion="on"] .entrance-name {
+  will-change: transform;
+}
+/* Arabic by default, in the brass the watermark wore; ?name=en sets it in English */
+.entrance-name-ar {
+  top: var(--ar-y);
+  font-size: var(--ar-size);
+  font-weight: 600;
+  color: var(--brass);
+}
+.entrance-name-en {
+  display: none;
+  top: var(--en-y);
+  font-size: var(--en-size);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+}
+.entrance[data-name="en"] .entrance-name-ar { display: none; }
+.entrance[data-name="en"] .entrance-name-en { display: block; }
+.entrance-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(13, 14, 17, 0.55), rgba(13, 14, 17, 0) 16%),
+    linear-gradient(to top, rgba(13, 14, 17, 0.94) 0%, rgba(13, 14, 17, 0.72) 30%, rgba(13, 14, 17, 0) 58%);
+}
+.entrance-copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(1.75rem, 5svh, 3.5rem);
+}
+.entrance[data-motion="on"] .entrance-copy {
+  /* The stage is one large screen tall; keep the copy above a phone's toolbar */
+  bottom: calc(100lvh - 100svh + clamp(1.75rem, 5svh, 3.5rem));
+}
+.entrance-cue {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .entrance[data-motion="on"] .entrance-cue {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: calc(100svh - 2.25rem);
+    transform: translateX(-50%);
+    opacity: var(--cue);
+  }
+}
+
+/* ─── About: the camera (about-intro.tsx) ───
+   Still by default: today's title, intro and framed portrait. With data-motion="on" the picture column
+   gets two screens of scroll and its picture pins; the camera shows only once its parts have loaded
+   (data-camera="ready"), and the script moves the parts, the framing and the aperture on the portrait. */
+.about-camera { display: none; }
+.about-intro[data-motion="on"] .about-scene { height: 230lvh; }
+.about-intro[data-motion="on"] .about-pin {
+  position: sticky;
+  top: 64px;
+  height: calc(100lvh - 64px);
+}
+.about-intro[data-motion="on"] .about-visual { position: relative; height: 100%; }
+.about-intro[data-motion="on"] .about-portrait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  transform: translate(-50%, -50%);
+}
+.about-intro[data-motion="on"] .about-camera {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-out;
+}
+.about-intro[data-camera="ready"] .about-camera { opacity: 1; }
+.about-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1200px;
+  height: 1200px;
+  transform-origin: 0 0;
+}
+.about-layer { position: absolute; max-width: none; }
+@media (min-width: 1024px) {
+  .about-intro[data-motion="on"] { padding-top: 0; }
+  .about-intro[data-motion="on"] .about-grid { align-items: stretch; }
+  .about-intro[data-motion="on"] .about-text-inner {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    padding-top: 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .about-intro[data-motion="on"] .about-pin { top: 76px; margin-top: 76px; height: calc(100lvh - 76px); }
+}
+
 /* Home hero entrance (hero.tsx) */
 @keyframes heroRise {
   from { opacity: 0; transform: translateY(24px); }

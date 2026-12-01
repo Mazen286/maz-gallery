@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { AboutIntro } from "@/components/about/about-intro"
 import { FadeIn } from "@/components/shared/fade-in"
 import { SectionHead } from "@/components/shared/section-head"
 import { FIGMENT_URL, PRESS } from "@/lib/constants"
@@ -117,48 +118,9 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }} />
 
       {/* Title and portrait. The photograph hangs whole in a mat, so no screen width crops the head. Both are
-          there from the first paint, with no rise: the title showed at 0.9 s before the redesign and a rise
-          would hold it back. */}
-      <section className="pb-20 pt-28 sm:pb-28 sm:pt-36">
-        <div className="mx-auto grid max-w-[1312px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:px-12">
-          <div>
-            <p className="label text-brass-ink">The Artist</p>
-            <h1
-              className="mt-5 font-display font-normal leading-[0.95] tracking-[-0.02em]"
-              style={{ fontSize: "clamp(3rem, 8vw, 6.5rem)" }}
-            >
-              About <span className="italic">me</span>
-            </h1>
-            <p className="mt-8 max-w-xl font-display text-[22px] leading-[1.5] sm:text-[26px]">
-              I build things that help people see clearly. Whether that&apos;s a dashboard, a photograph, or a
-              product, the goal is the same: take something complex and make it feel simple.
-            </p>
-            <div className="mt-10 max-w-sm border-l border-brass-ink/40 pl-6">
-              <p className="label text-brass-ink">Currently</p>
-              <ul className="mt-3 space-y-1.5 text-[15px] text-ink-2">
-                <li>Running Figment Analytics</li>
-                <li>Designing the next card game</li>
-                <li>Photographing wherever I happen to be</li>
-              </ul>
-            </div>
-          </div>
-          <div>
-            <figure>
-              <div className="frame-light">
-                <Image
-                  src="/images/about-1.jpg"
-                  alt="Mazen Abugharbieh sitting on concrete steps in a checked shirt"
-                  width={1500}
-                  height={1000}
-                  className="h-auto w-full"
-                  sizes="(min-width: 1312px) 640px, (min-width: 1024px) 50vw, 92vw"
-                  preload
-                />
-              </div>
-            </figure>
-          </div>
-        </div>
-      </section>
+          there from the first paint, with no rise. With motion allowed, the camera comes apart on the way
+          to the portrait (about-intro.tsx). */}
+      <AboutIntro />
 
       {/* The journey, the numbers and three framed pieces share one dark wall */}
       <section className="bg-wall py-20 text-ivory sm:py-28">
