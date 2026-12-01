@@ -4,12 +4,13 @@ import { GALLERY, photoSlug, wingLabel } from "@/lib/gallery"
 import { FadeIn } from "@/components/shared/fade-in"
 import { SectionHead } from "@/components/shared/section-head"
 
-// Hand-picked pieces for the entrance wall, varied in subject and place
+// Hand-picked pieces for the entrance wall, varied in subject and place. The Abdoun Bridge hangs in the
+// entrance itself now, so Amman is here in its Ramadan lights.
 const PICK_SRCS = [
   "/images/gallery/NewYork-2-Edit.jpg",
   "/images/gallery/Istanbul-1.jpg",
   "/images/gallery/Alanya-(9-of-20).jpg",
-  "/images/gallery/Jordan-3.jpg",
+  "/images/gallery/amman-downtown-ramadan-lights.jpg",
 ]
 
 export function FeaturedExhibits() {
