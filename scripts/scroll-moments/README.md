@@ -15,10 +15,12 @@ embroidery pictures used in the café post's scene (`tatreez/`) were made with a
   it is brighter than the sky around it (cables, lit blades) or warm where the sky is blue (the
   concrete's shadowed faces). The far pylon's shadowed face is drawn by hand. Output alpha = foreground.
   `python3 -I entrance_matte.py <original.jpg> <outdir>`, then save the wide matte at 2400 x 1600 and the
-  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*-3.webp`.
+  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*-4.webp`.
   (Browsers keep files under `/images`, so a redrawn matte goes out under a new name: `-3` is the
   1 Dec redraw that dropped the "connected to the top edge" step, which left dark blots in the name
-  where the far lamp's glow broke the sky into pockets.)
+  where the far lamp's glow broke the sky into pockets; `-4`, 2 Dec, treats the street lamp's bloom
+  as light: the name shows through the haze and only the bright ball, the cables and the lamp's arm
+  stay in front. Before, the haze was cut as a solid lump with a dark rim.)
 
 ## The About camera (src/components/about/about-intro.tsx; live 1 Dec, then replaced by the pull, kept as `SCENES.camera`)
 

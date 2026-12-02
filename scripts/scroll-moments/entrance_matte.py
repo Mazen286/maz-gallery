@@ -116,6 +116,36 @@ face = np.array([[339, 320], [346, 320], [358, 380], [372, 440], [374, 454], [35
 facem = np.zeros((H, W), np.uint8)
 cv2.fillPoly(facem, [face.astype(np.int32)], 1)
 t = np.maximum(t, cv2.GaussianBlur(facem.astype(np.float32), (0, 0), 0.5 * k))
+# The street lamp between the two pylons. Its bloom is light, not a thing: keyed like the rest it came out
+# as a lump with an arbitrary outline, dark at its rim, that bit into the name (Maz's screenshot, 2 Dec).
+# Round the lamp the keys are these instead:
+#  - thin bright things (cables, the lamp's arm) by a top-hat: the softened luminance less its own opening
+#    with a disc 9 px wide at 1500 scale, wider than any cable, so the bloom's smooth slope cancels out;
+#    the unlit cables, dark lines across the bloom, by the same with a closing 5 px wide (narrower than
+#    the gaps between cables); and the dimmer lit cables by their blue (blue minus red 40 and up, where
+#    the bloom stays under 30);
+#  - the bloom itself only where it is at least as bright as the name's brass (luminance about 154), from
+#    the opened luminance, so it fades in as light over the name and never as a dark ring;
+#  - the lit blade to the lamp's right, plainly bright and well outside the bloom's core;
+#  - warmth as before, except near the core, where the lamp's own warm white would draw a hard ring.
+LX, LY = 441.0, 379.0
+x0, x1, y0, y1 = [int(v * k) for v in (LX - 60, LX + 60, LY - 60, LY + 60)]
+sl = np.s_[y0:y1, x0:x1]
+rr = np.hypot(xx[sl] / k - LX, yy[sl] / k - LY)
+ramp = lambda v, a, b: (lambda u: u * u * (3 - 2 * u))(np.clip((v - a) / (b - a), 0, 1))
+Lc = Lg[sl]
+disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * k) | 1, int(9 * k) | 1))
+opened = cv2.morphologyEx(Lc, cv2.MORPH_OPEN, disc)
+thin = ramp(Lc - opened, 10.0, 28.0)
+small = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * k) | 1, int(5 * k) | 1))
+unlit = ramp(cv2.morphologyEx(Lc, cv2.MORPH_CLOSE, small) - Lc, 8.0, 22.0)
+blue = ramp(soft[sl][..., 0] - soft[sl][..., 2], 32.0, 45.0)
+bloom = ramp(cv2.GaussianBlur(opened, (0, 0), 1.0 * k), 150.0, 215.0)
+blade = ramp(Lc, 140.0, 170.0) * ramp(rr, 24.0, 30.0)
+warmth = warm[sl] * ramp(rr, 28.0, 34.0)
+lamp = np.maximum.reduce([thin, unlit, blue, bloom, blade, warmth])
+w = 1.0 - ramp(rr, 34.0, 46.0)
+t[sl] = t[sl] * (1 - w) + lamp * w
 fg = np.where(zone, t, 1.0).astype(np.float32)
 # Feather the zone boundary itself by about a pixel at 1500 scale
 zf = cv2.GaussianBlur(zone.astype(np.float32), (0, 0), 0.6 * k)

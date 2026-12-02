@@ -324,8 +324,8 @@ body:has([data-tone="dark"]) .site-nav {
   height: 100%;
 }
 .entrance-fg {
-  -webkit-mask-image: url("/images/entrance/abdoun-sky-wide-3.webp");
-  mask-image: url("/images/entrance/abdoun-sky-wide-3.webp");
+  -webkit-mask-image: url("/images/entrance/abdoun-sky-wide-4.webp");
+  mask-image: url("/images/entrance/abdoun-sky-wide-4.webp");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -333,8 +333,8 @@ body:has([data-tone="dark"]) .site-nav {
 }
 @media (max-aspect-ratio: 4/5) {
   .entrance-fg {
-    -webkit-mask-image: url("/images/entrance/abdoun-sky-tall-3.webp");
-    mask-image: url("/images/entrance/abdoun-sky-tall-3.webp");
+    -webkit-mask-image: url("/images/entrance/abdoun-sky-tall-4.webp");
+    mask-image: url("/images/entrance/abdoun-sky-tall-4.webp");
   }
 }
 /* The name waits for the photograph and its matte (hero.tsx sets data-sky once both are in, then
