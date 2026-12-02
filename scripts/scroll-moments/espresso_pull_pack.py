@@ -33,6 +33,15 @@ PAPER = (248, 246, 241, 255)
 # ---------------------------------------------------------------- crop and save
 total = 0
 boxes = {}
+QUALITY = {"cloth": 70}  # the cloth is a big, finely woven background: it can take more compression
+if os.environ.get("CAFE") == "1":
+    QUALITY.update({"cup": 80, "cup_front": 80, "machine": 80})
+# How much smaller than the render each file is saved (the page draws each at its box's size, so a file
+# can have fewer pixels than its box). The café scene is shown smaller than About's: a phone column needs
+# about 1.2 file pixels per scene unit, a computer's about 1.7; the render has 2, the files about 1.45.
+SCALE = {"cloth": 0.55} if os.environ.get("CAFE") == "1" else {}
+SCALE_REST = 0.72 if os.environ.get("CAFE") == "1" else 1.0
+
 def pack(name, bbox=None):
     global total
     im = Image.open(f"{src}/layer_{name}.png").convert("RGBA")
@@ -41,7 +50,11 @@ def pack(name, bbox=None):
     x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
     x1, y1 = min(im.width, x1 + pad), min(im.height, y1 + pad)
     p = f"{out}/{name}.webp"
-    im.crop((x0, y0, x1, y1)).save(p, quality=86, alpha_quality=90, method=6)
+    crop = im.crop((x0, y0, x1, y1))
+    f = SCALE.get(name, SCALE_REST)
+    if f != 1.0:
+        crop = crop.resize((max(1, round(crop.width * f)), max(1, round(crop.height * f))), Image.LANCZOS)
+    crop.save(p, quality=QUALITY.get(name, 86), alpha_quality=90, method=6)
     total += os.path.getsize(p)
     boxes[name] = (x0, y0, x1 - x0, y1 - y0)
     return boxes[name]
@@ -193,6 +206,8 @@ def draw(canvas, l, ox=0, oy=0, file=None):
         canvas.alpha_composite(win, (int(round(ox + l["x"])), int(round(oy + l["y"] + y))))
         return
     im = Image.open(f"{out}/{l['name']}.webp").convert("RGBA")
+    if im.size != (round(l["w"]), round(l["h"])):  # a file saved smaller than its box is drawn at the box's size
+        im = im.resize((round(l["w"]), round(l["h"])), Image.LANCZOS)
     x0, y0 = ox + l["x"], oy + l["y"] + y
     if s != 1:
         gx, gy = l["origin"]
@@ -233,22 +248,23 @@ if os.path.exists(f"{src}/still.png"):
 
 if CAFE:
     # the flat pictures shown before the layers take over: the empty cup (for visitors who will see the
-    # pour) and the full one (for everyone else), on transparent, cropped to the frame
+    # pour) and the full one (for everyone else), on the page's own paper colour (so they need no
+    # transparency), cropped to the frame
     fx0, fy0 = int(round(frame["x"])), int(round(frame["y"]))
     fbox = (fx0, fy0, fx0 + int(round(frame["w"])), fy0 + int(round(frame["h"])))
     def flat(p):
         global P
         P = p
-        c = Image.new("RGBA", (RES, RES), (0, 0, 0, 0))
+        c = Image.new("RGBA", (RES, RES), PAPER)
         for l in layers:
             draw(c, l)
-        return c.crop(fbox)
+        return c.crop(fbox).convert("RGB")
     for name, p in (("still_start", 0.0), ("still_end", 1.0)):
         im = flat(p)
-        w = 1400
+        w = 1040
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         path = f"{out}/{name}.webp"
-        im.save(path, quality=82, alpha_quality=85, method=6)
+        im.save(path, quality=74, method=6)
         print(name, os.path.getsize(path) // 1024, "KB", im.size)
 
 # ---------------------------------------------------------------- the page's layout, in its 1200 frame

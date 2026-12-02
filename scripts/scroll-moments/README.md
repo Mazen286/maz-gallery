@@ -1,6 +1,8 @@
 # Scroll moments: how the pictures were made
 
-No AI anywhere. The photograph's pixels are never changed.
+The photographs' pixels are never changed, and no photograph here is AI-made or AI-altered. The 3D scenes
+are modelled and rendered here in Blender. One exception, by Maz's request (1 Dec 2026): the two tatreez
+embroidery pictures used in the café post's scene (`tatreez/`) were made with an image generator.
 
 ## The entrance (src/components/home/hero.tsx)
 
@@ -38,6 +40,21 @@ No AI anywhere. The photograph's pixels are never changed.
 - `espresso_pull_pack.py <dir> <out> src/components/about/pull-layout.ts` crops and saves the WebPs,
   works out each layer's track over the scroll (when the streams start and stop, how fast the cup
   fills), writes the layout, and checks the stack (check_track.jpg, check_full.jpg).
+
+## The café post's espresso pour (src/components/blog/cafe-pour.tsx)
+
+- The same scene as the About pull, dressed for "The Café That Lives at My Kitchen Counter":
+  `CAFE=1 blender -b -P espresso_pull.py -- layers <dir> 2400 96` adds a cream linen cloth edged with
+  Palestinian tatreez under the saucer, and a tatreez band round the cup's outer wall and the saucer's rim
+  (mapped by angle and height or radius from each object's own position, mirrored at each tile's end so
+  no seam shows at the front). `CAFE=1 NOSTREAM=1 ... still <dir> 1200 48 1.0` renders a look.
+- `tatreez/cloth.jpg` and `tatreez/band.jpg` (the band cropped to its stitched rows) were made with an
+  image generator at Maz's request, picked by him on Review (1 Dec 2026), after a first round that read
+  more Nordic than Palestinian.
+- `CAFE=1 python3 -I espresso_pull_pack.py <dir> <out> src/components/blog/cafe-pour-layout.ts` packs it:
+  the cloth is the bottom layer, the pour is stretched to end at 0.9 of the scene, and two flat pictures
+  (`still_start`, the empty cup, and `still_end`, the full one) are saved on the page's paper colour for
+  before the layers load and for visitors who don't see motion.
 
 ## The review copy (for Review only, never the live site)
 
