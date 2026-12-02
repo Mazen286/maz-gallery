@@ -1,6 +1,11 @@
-"""An espresso pull, modelled from primitives, for the About page (the option beside the camera): a group
-head with the portafilter locked in, two streams of espresso falling from its spouts, and a black cup on
-its saucer that fills, crema on top. Generic, no brand. No AI.
+"""An espresso pull, modelled from primitives: a group head with the portafilter locked in, two streams of
+espresso falling from its spouts, and a black cup on its saucer that fills, crema on top. Generic, no
+brand. The model, the light and the render are all here, made without AI.
+
+CAFE=1 dresses it for the café post ("The Café That Lives at My Kitchen Counter"): the cup and saucer sit
+on a cream linen cloth edged with Palestinian tatreez, and a tatreez band runs round the cup and the
+saucer's rim. Those two embroidery pictures (tatreez/cloth.jpg, tatreez/band.jpg) were made with an image
+generator, at Maz's request and with his yes on 1 Dec 2026; everything else is still modelled here.
 
 Run: blender -b -P espresso_pull.py -- <mode> <outdir> [res] [samples] [level]
   mode = still   : one full render, the streams running and the cup filled to <level> (0 empty, 1 full)
@@ -116,6 +121,8 @@ M["chrome"] = mat("chrome", (0.86, 0.86, 0.86), 1.0, 0.14)
 M["paint"] = mat("paint", (0.012, 0.012, 0.014), 0.0, 0.3, **{"Coat Weight": 1.0, "Coat Roughness": 0.06})
 M["ceramic"] = mat("ceramic", (0.01, 0.01, 0.011), 0.0, 0.25, **{"Coat Weight": 1.0, "Coat Roughness": 0.03})
 M["saucer"] = mat("saucer", (0.01, 0.01, 0.011), 0.0, 0.45, **{"Coat Weight": 0.25, "Coat Roughness": 0.3})
+CAFE = os.environ.get("CAFE") == "1"
+HERE = os.path.dirname(os.path.abspath(__file__))
 M["brass"] = mat("brass", (0.80, 0.60, 0.30), 1.0, 0.26)
 M["handle"] = add_noise_bump(mat("handle", (0.018, 0.016, 0.015), 0.0, 0.42, **{"Coat Weight": 0.5, "Coat Roughness": 0.2}), 60, 0.15)
 M["stream"] = espresso_material("stream", (0.045, 0.016, 0.005), (0.20, 0.08, 0.025), 0.1)
@@ -277,6 +284,79 @@ cup_objs.append(hdl)
 SAUCER = [lathe("saucer", [(0.0, B - 2.75), (2.6, B - 2.75), (2.8, B - 2.55), (4.6, B - 2.45), (5.6, B - 2.05), (5.75, B - 1.95),
                            (5.6, B - 1.9), (4.6, B - 2.25), (2.6, B - 2.25), (0.0, B - 2.25)]),
           lathe("saucer_rim", [(5.62, B - 1.96), (5.8, B - 1.96), (5.8, B - 1.92), (5.62, B - 1.92)])]
+# ---------------------------------------------------------------- the café dressing (CAFE=1)
+FRONT = math.atan2(-0.94, 0.34)  # the angle round the cup that faces the viewer (TOWARD, below)
+BAND_ASPECT = 2688 / 1060  # tatreez/band.jpg, width over height
+
+def band_material(name, base, rough, coat, coat_rough, kind, lo, hi, radius):
+    """Black glaze with a printed tatreez band: the band picture wrapped round the axis by the angle from
+    the front (so the front is the middle of a tile, and the tiles mirror at their ends, so no seam shows;
+    the one place they disagree is at the back), and up the band by height (the cup) or by radius (the
+    saucer's rim). Only on the outside: the cup's outer wall, or the saucer's top."""
+    m = mat(name, base, 0.0, rough, **{"Coat Weight": coat, "Coat Roughness": coat_rough})
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    N = lambda t: nt.nodes.new(t)
+    def math_node(op, a, b=None):
+        n = N("ShaderNodeMath"); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    tc = N("ShaderNodeTexCoord")
+    sep = N("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    x, y, z = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    ang = math_node("SUBTRACT", math_node("ARCTAN2", y, x), FRONT)
+    # wrap the angle into (-pi, pi]
+    ang = math_node("SUBTRACT", ang, math_node("MULTIPLY", math_node("ROUND", math_node("DIVIDE", ang, 2 * math.pi)), 2 * math.pi))
+    r = math_node("SQRT", math_node("ADD", math_node("MULTIPLY", x, x), math_node("MULTIPLY", y, y)))
+    tile = (hi - lo) * BAND_ASPECT
+    u = math_node("PINGPONG", math_node("ADD", math_node("MULTIPLY", ang, radius / tile), 0.5), 1.0)
+    along = z if kind == "height" else r
+    v = math_node("DIVIDE", math_node("SUBTRACT", along, lo), hi - lo)
+    inside = math_node("MULTIPLY", math_node("GREATER_THAN", v, 0.0), math_node("LESS_THAN", v, 1.0))
+    geo = N("ShaderNodeNewGeometry")
+    nsep = N("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Normal"], nsep.inputs[0])
+    if kind == "height":
+        # outward: the normal points away from the axis
+        out = math_node("GREATER_THAN", math_node("ADD", math_node("MULTIPLY", nsep.outputs[0], x), math_node("MULTIPLY", nsep.outputs[1], y)), 0.0)
+    else:
+        out = math_node("GREATER_THAN", nsep.outputs[2], 0.3)
+    mask = math_node("MULTIPLY", inside, out)
+    comb = N("ShaderNodeCombineXYZ"); nt.links.new(u, comb.inputs[0]); nt.links.new(v, comb.inputs[1])
+    img = N("ShaderNodeTexImage")
+    img.image = bpy.data.images.load(os.path.join(HERE, "tatreez", "band.jpg"))
+    img.extension = "EXTEND"
+    nt.links.new(comb.outputs[0], img.inputs["Vector"])
+    mix = N("ShaderNodeMix"); mix.data_type = "RGBA"
+    mix.inputs["A"].default_value = (*base, 1)
+    nt.links.new(mask, mix.inputs["Factor"]); nt.links.new(img.outputs["Color"], mix.inputs["B"])
+    nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
+    return m
+
+if CAFE:
+    # the cup's band: 2 cm of its outer wall, a little below the middle; the saucer's: its sloping rim
+    M["cup_body"] = band_material("cup_band", (0.01, 0.01, 0.011), 0.25, 1.0, 0.03, "height", B - 0.45, B + 1.55, 2.7)
+    M["saucer"] = band_material("saucer_band", (0.01, 0.01, 0.011), 0.45, 0.25, 0.3, "radius", 3.35, 5.5, 4.4)
+    # the cloth: a cream linen square edged with tatreez, its edges square to the view, under the saucer
+    bpy.ops.mesh.primitive_plane_add(size=24.0)
+    cloth = bpy.context.active_object; cloth.name = "cloth"
+    cloth.rotation_euler = (0, 0, math.atan2(0.34, 0.94))
+    cloth.location = (0, 0, B - 2.755)
+    cm = mat("cloth", (0.8, 0.75, 0.65), 0.0, 0.85, **{"Sheen Weight": 0.4})
+    nt = cm.node_tree; pr = nt.nodes["Principled BSDF"]
+    ci = nt.nodes.new("ShaderNodeTexImage"); ci.image = bpy.data.images.load(os.path.join(HERE, "tatreez", "cloth.jpg"))
+    # the picture is lit evenly and bright; deepen it so the red thread holds its colour under the scene's light
+    gm = nt.nodes.new("ShaderNodeGamma"); gm.inputs["Gamma"].default_value = 1.45
+    nt.links.new(ci.outputs["Color"], gm.inputs["Color"]); nt.links.new(gm.outputs["Color"], pr.inputs["Base Color"])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(ci.outputs["Color"], bw.inputs[0])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.12
+    nt.links.new(bw.outputs[0], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], pr.inputs["Normal"])
+    put("cloth", cloth, cm, smooth=False)
+else:
+    M["cup_body"] = M["ceramic"]
+
 put("cup", SAUCER[0], M["saucer"]); put("cup", SAUCER[1], M["brass"])
 
 # ---------------------------------------------------------------- camera
@@ -289,11 +369,11 @@ cam_data.type = "ORTHO"
 cam = bpy.data.objects.new("cam", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
-target = Vector((4.0, 0.0, 3.6))
+target = Vector((4.0, 0.0, 3.6)) if not CAFE else Vector((3.0, 0.0, 1.6))
 view_dir = (TOWARD + Vector((0, 0, math.tan(ELEV)))).normalized()
 cam.location = target + view_dir * 80
 cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
-cam_data.ortho_scale = float(os.environ.get("ORTHO", "30"))
+cam_data.ortho_scale = float(os.environ.get("ORTHO", "30" if not CAFE else "34"))
 cam_data.clip_end = 300
 bpy.context.view_layer.update()
 
@@ -314,10 +394,12 @@ def split(objs):
             (back if keep == "back" else front).append(ob)
     return [o for o in back if len(o.data.polygons)], [o for o in front if len(o.data.polygons)]
 cup_back, cup_front = split(cup_objs)
+def cup_mat(o):
+    return M["brass"] if "rim" in o.name else M["ceramic"] if "handle" in o.name else M["cup_body"]
 for o in cup_back:
-    put("cup", o, M["brass"] if "rim" in o.name else M["ceramic"])
+    put("cup", o, cup_mat(o))
 for o in cup_front:
-    put("cup_front", o, M["brass"] if "rim" in o.name else M["ceramic"])
+    put("cup_front", o, cup_mat(o))
 
 # ---------------------------------------------------------------- the shot
 LEVEL_Z = CUP_TOP - 0.55  # the coffee's surface when the shot is done
@@ -449,7 +531,7 @@ def write_meta(meta):
 if MODE == "still":
     z = FLOOR_Z + (LEVEL_Z - FLOOR_Z) * LEVEL
     surface("crema", z, M["crema"])
-    show_only({"machine", "cup", "cup_front", "stream", "crema"})
+    show_only({"machine", "cup", "cup_front", "crema", "cloth"} | (set() if os.environ.get("NOSTREAM") == "1" else {"stream"}))
     render(f"{OUT}/still_{LEVEL:.2f}.png")
 elif MODE == "meta":
     meta = json.load(open(f"{OUT}/layers.json")) if os.path.exists(f"{OUT}/layers.json") else {"res": RES}
@@ -459,7 +541,7 @@ elif MODE == "layers":
     surface("crema_early", LEVEL_Z, M["crema_early"])
     meta = {"res": RES, "layers": []}
     only = os.environ.get("ONLY", "").split(",")  # re-render just these layers
-    for name in ["cup", "stream", "stream_thin", "crema", "crema_early", "cup_front", "machine"]:
+    for name in (["cloth"] if CAFE else []) + ["cup", "stream", "stream_thin", "crema", "crema_early", "cup_front", "machine"]:
         if only != [""] and name not in only:
             meta["layers"].append(name)
             continue
@@ -467,7 +549,7 @@ elif MODE == "layers":
         render(f"{OUT}/layer_{name}.png")
         meta["layers"].append(name)
     if only == [""]:
-        show_only({"machine", "cup", "cup_front", "stream", "crema"})
+        show_only({"machine", "cup", "cup_front", "stream", "crema", "cloth"})
         render(f"{OUT}/still.png")
     write_meta(meta)
 print("done", MODE)
