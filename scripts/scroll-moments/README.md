@@ -10,13 +10,15 @@ embroidery pictures used in the café post's scene (`tatreez/`) were made with a
   in OneDrive under `MazDrive/My Documents/Adobe/Adobe Lightroom/Lightroom Edits/Amman, Jordan/`.
 - `public/images/entrance/abdoun-bridge-wide.jpg` is that file resized to 3840 px wide;
   `abdoun-bridge-tall.jpg` is the middle 44% of its width (x 28% to 72%), resized to 1980 px wide.
-- `entrance_matte.py` makes the sky matte from the photograph: dark pixels connected to the top edge
-  (thin cables removed from the barrier first), capped by a hand-drawn line on the left and by a line
-  fitted to the deck's top edge, then a soft brightness key inside that. Output alpha = foreground.
+- `entrance_matte.py` makes the sky matte from the photograph: everything above a hand-drawn line on
+  the left and a line fitted to the deck's top edge is the sky zone; inside it a pixel is foreground if
+  it is brighter than the sky around it (cables, lit blades) or warm where the sky is blue (the
+  concrete's shadowed faces). The far pylon's shadowed face is drawn by hand. Output alpha = foreground.
   `python3 -I entrance_matte.py <original.jpg> <outdir>`, then save the wide matte at 2400 x 1600 and the
-  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*-2.webp`.
-  (Browsers keep files under `/images`, so a redrawn matte goes out under a new name: `-2` is the
-  1 Dec redraw that keys the glowing pockets of sky round the far lamp as sky.)
+  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*-3.webp`.
+  (Browsers keep files under `/images`, so a redrawn matte goes out under a new name: `-3` is the
+  1 Dec redraw that dropped the "connected to the top edge" step, which left dark blots in the name
+  where the far lamp's glow broke the sky into pockets.)
 
 ## The About camera (src/components/about/about-intro.tsx; live 1 Dec, then replaced by the pull, kept as `SCENES.camera`)
 

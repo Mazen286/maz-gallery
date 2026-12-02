@@ -9,17 +9,17 @@ const HEIGHTS: Record<string, string> = {
 
 export function FeaturedOn() {
   return (
-    <section id="featured" className="bg-paper py-16 text-ink sm:py-20">
-      <div className="mx-auto flex max-w-[1312px] flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
+    <section id="featured" className="bg-paper py-14 text-ink">
+      <div className="mx-auto flex max-w-[1312px] flex-col items-center gap-7 px-5 sm:px-8 lg:px-12">
         <h2 className="label text-ink-2">As featured in</h2>
-        <ul className="flex flex-wrap items-center gap-x-12 gap-y-6">
+        <ul className="flex flex-wrap items-center justify-center gap-x-14 gap-y-6">
           {PRESS.map((outlet) => (
             <li key={outlet.name}>
               <a
                 href={outlet.url}
                 target="_blank"
                 rel="external noopener noreferrer"
-                className="block opacity-80 grayscale transition-[opacity,filter] hover:opacity-100 hover:grayscale-0"
+                className="block transition-opacity hover:opacity-75"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

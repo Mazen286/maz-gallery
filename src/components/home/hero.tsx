@@ -111,7 +111,7 @@ export function Hero({ works, places }: { works: number; places: number }) {
         // CSS fetches masks in CORS mode; matching it lets the stylesheet reuse this download
         const matte = new Image()
         matte.crossOrigin = "anonymous"
-        matte.src = matchMedia(TALL_MEDIA).matches ? "/images/entrance/abdoun-sky-tall-2.webp" : "/images/entrance/abdoun-sky-wide-2.webp"
+        matte.src = matchMedia(TALL_MEDIA).matches ? "/images/entrance/abdoun-sky-tall-3.webp" : "/images/entrance/abdoun-sky-wide-3.webp"
         return matte.decode().catch(() => {})
       })
       .then(() => {
