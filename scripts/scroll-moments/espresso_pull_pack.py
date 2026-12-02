@@ -157,12 +157,12 @@ for i, st in enumerate(sorted(meta["streams"], key=lambda s: s["x"])):
     lift = lambda p, land=land: lerp_table(level(p), levels, land) - land[0]
     win["track"] = track(lambda p: (lift(p), 1.0, 1.0), PS)
     run_len = st["run_end"] - top
-    tail_len = land[-1] - top + 1.0 * PX
     run = box("stream", left, top)
     run["track"] = track(lambda p: (-lift(p) - run_len * (1 - span(p, SLIDE) ** 1.7), 1.0, 1 - span(p, THIN)), PS)
     thin = box("stream_thin", left, top)
-    thin["track"] = track(lambda p: (-lift(p) + tail_len * span(p, TAIL) ** 1.7, 1.0,
-                                     0.0 if p < THIN[0] - 0.02 else 1.0 - span(p, (TAIL[0] + 0.03, TAIL[1]))), PS)
+    # The last of the shot fades where it is, still hanging from the spouts, as the flow stops. (It used to
+    # fall away; scrolling stopped there froze two bent strands in mid-air, which Maz called an odd frame.)
+    thin["track"] = track(lambda p: (-lift(p), 1.0, 0.0 if p < THIN[0] - 0.02 else 1.0 - span(p, TAIL)), PS)
     win["children"] = [thin, run]
     layers.append(win)
 layers += [box("cup_front"), box("machine")]

@@ -545,7 +545,9 @@ elif MODE == "layers":
         if only != [""] and name not in only:
             meta["layers"].append(name)
             continue
-        show_only({name})
+        # the cup layer is the whole cup (both halves), so its rim is whole where the near half, drawn over
+        # the coffee, meets it; drawing only the far half left a notch at each side of the rim (1 Dec 2026)
+        show_only({name}, extra=LAYER["cup_front"] if name == "cup" else ())
         render(f"{OUT}/layer_{name}.png")
         meta["layers"].append(name)
     if only == [""]:
