@@ -259,12 +259,16 @@ if CAFE:
         for l in layers:
             draw(c, l)
         return c.crop(fbox).convert("RGB")
-    for name, p in (("still_start", 0.0), ("still_end", 1.0)):
+    # The empty cup is the post's first picture for most visitors and is on screen only until the layers
+    # are in, so it is kept as light as the card it replaces (22 KB): smaller, and softened a touch, which
+    # costs nothing at the column's size but saves the cloth's fine weave from eating the bytes. The full
+    # cup stays for good for visitors without motion, so it keeps more of its detail.
+    from PIL import ImageFilter
+    for name, p, w, soft, q in (("still_start", 0.0, 860, 0.8, 64), ("still_end", 1.0, 1040, 0.6, 68)):
         im = flat(p)
-        w = 1040
-        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(soft))
         path = f"{out}/{name}.webp"
-        im.save(path, quality=74, method=6)
+        im.save(path, quality=q, method=6)
         print(name, os.path.getsize(path) // 1024, "KB", im.size)
 
 # ---------------------------------------------------------------- the page's layout, in its 1200 frame
