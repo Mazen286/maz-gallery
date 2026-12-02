@@ -24,7 +24,8 @@ type Part = Box & {
 }
 const SCENE = CAFE_POUR as unknown as { size: number; frame: Box; layers: readonly Part[] }
 const F = SCENE.frame
-const DIR = "/images/blog/cafe-pour"
+// Versioned: files under /images are kept by browsers, so a changed picture goes under a new folder
+const DIR = "/images/blog/cafe-pour-2"
 const ALT =
   "An espresso shot pours from a portafilter into a black cup with a tatreez band, on a saucer set on a cream cloth embroidered with red Palestinian tatreez"
 

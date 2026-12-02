@@ -14,7 +14,9 @@ embroidery pictures used in the café post's scene (`tatreez/`) were made with a
   (thin cables removed from the barrier first), capped by a hand-drawn line on the left and by a line
   fitted to the deck's top edge, then a soft brightness key inside that. Output alpha = foreground.
   `python3 -I entrance_matte.py <original.jpg> <outdir>`, then save the wide matte at 2400 x 1600 and the
-  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*.webp`.
+  tall crop's matte at 990 px wide as WebP (quality 1, alpha_quality 60): `abdoun-sky-*-2.webp`.
+  (Browsers keep files under `/images`, so a redrawn matte goes out under a new name: `-2` is the
+  1 Dec redraw that keys the glowing pockets of sky round the far lamp as sky.)
 
 ## The About camera (src/components/about/about-intro.tsx; live 1 Dec, then replaced by the pull, kept as `SCENES.camera`)
 
@@ -54,7 +56,8 @@ embroidery pictures used in the café post's scene (`tatreez/`) were made with a
 - `CAFE=1 python3 -I espresso_pull_pack.py <dir> <out> src/components/blog/cafe-pour-layout.ts` packs it:
   the cloth is the bottom layer, the pour is stretched to end at 0.9 of the scene, and two flat pictures
   (`still_start`, the empty cup, and `still_end`, the full one) are saved on the page's paper colour for
-  before the layers load and for visitors who don't see motion.
+  before the layers load and for visitors who don't see motion. They are served from
+  `public/images/blog/cafe-pour-2/`; re-rendered pictures go into a new folder (and `DIR` in the component).
 
 ## The review copy (for Review only, never the live site)
 

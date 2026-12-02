@@ -6,8 +6,12 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Pictures keep their names when they change (a matte redrawn, a layer re-rendered), so browsers keep them
+# for a day and check for a newer copy after that, showing the one they have meanwhile. (1 Dec 2026: kept
+# for a year as unchanging, fixes to the bridge's sky matte and the café pour never reached a phone that
+# had already loaded them.)
 /images/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /cafe-maz/*
   Cache-Control: public, max-age=31536000, immutable

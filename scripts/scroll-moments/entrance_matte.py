@@ -9,6 +9,7 @@ bridge, cables, buildings and ground (which stay in front of the name).
    Capped by a hand-drawn line along the rooftops on the left and the far
    pylon's deck, and by the near deck's top edge (a straight line fitted to the
    fascia), because the buildings and the deck's underside are as dark as the sky.
+   Pockets of glowing sky round the far lamp, cut off by the struts, join the zone too (see below).
 2. Inside the zone, a soft luminance key measured against the sky around each
    pixel (a wide median): a cable stands well above the sky behind it and is
    foreground, with antialiased edges; the glow round the far lamp only lifts
@@ -80,6 +81,16 @@ zone = (zone > 0) & allowed
 # gently, stays sky.
 bg = cv2.medianBlur(Ls.astype(np.uint8), 41).astype(np.float32)
 bg = cv2.resize(cv2.GaussianBlur(bg, (0, 0), 4), (W, H), interpolation=cv2.INTER_LINEAR)
+# Round the far lamp the sky glows just above the barrier's brightness, in pockets that the struts and their
+# cables cut off from the open sky, so those pockets came out as bridge and the photograph's own sky was
+# drawn over the name there (1 Dec: a dark mark across the ن's bowl). They join the zone when they sit clear
+# of the deck and their whole neighbourhood is still sky-dark (a median of 40 or less at 1500 scale; the
+# glow is 34 to 37, the open sky 26 to 28). The masts' and struts' shadowed faces are as dark as that up
+# close, but they are wide and sit among lit metal, so their neighbourhood reads 45 to 50 and they stay in
+# front. Only round that lamp, left of the main mast, whose top would otherwise lose a sliver.
+clear_of_deck = yy < floor - 25 * k
+near_lamp = xx / k < 600  # the far lamp's glow, left of the main mast (x about 690 at 1500 scale)
+zone = zone | (allowed & clear_of_deck & near_lamp & (bg <= 40.0))
 lo = np.maximum(25.0, bg + 4.0)
 hi = lo + 17.0
 # Far left, low, the sky turns to hazy rooftops only a little brighter than it; keyed pixel by pixel they

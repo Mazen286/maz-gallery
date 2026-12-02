@@ -99,16 +99,18 @@ body:has([data-tone="dark"]) {
 .site-nav {
   --nav-fg: var(--ink);
   --nav-fg-2: var(--ink-2);
-  --nav-solid: rgba(248, 246, 241, 0.92);
+  --nav-solid: var(--paper);
   --nav-line: var(--line);
   transition: background-color 300ms, box-shadow 300ms;
 }
 body:has([data-tone="dark"]) .site-nav {
   --nav-fg: var(--ivory);
   --nav-fg-2: var(--mist);
-  --nav-solid: rgba(13, 14, 17, 0.9);
+  --nav-solid: var(--wall);
   --nav-line: var(--wall-line);
 }
+/* Solid once scrolled: no see-through and no blur behind it (1 Dec 2026: the blur made phones redraw the
+   page under the header on every frame; without it, a see-through bar showed the text scrolling under it) */
 .site-nav[data-solid] {
   background: var(--nav-solid);
   box-shadow: 0 1px 0 var(--nav-line);
@@ -322,8 +324,8 @@ body:has([data-tone="dark"]) .site-nav {
   height: 100%;
 }
 .entrance-fg {
-  -webkit-mask-image: url("/images/entrance/abdoun-sky-wide.webp");
-  mask-image: url("/images/entrance/abdoun-sky-wide.webp");
+  -webkit-mask-image: url("/images/entrance/abdoun-sky-wide-2.webp");
+  mask-image: url("/images/entrance/abdoun-sky-wide-2.webp");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -331,8 +333,8 @@ body:has([data-tone="dark"]) .site-nav {
 }
 @media (max-aspect-ratio: 4/5) {
   .entrance-fg {
-    -webkit-mask-image: url("/images/entrance/abdoun-sky-tall.webp");
-    mask-image: url("/images/entrance/abdoun-sky-tall.webp");
+    -webkit-mask-image: url("/images/entrance/abdoun-sky-tall-2.webp");
+    mask-image: url("/images/entrance/abdoun-sky-tall-2.webp");
   }
 }
 /* The name waits for the photograph and its matte (hero.tsx sets data-sky once both are in, then
