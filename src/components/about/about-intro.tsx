@@ -77,6 +77,11 @@ function sample(track: readonly (readonly number[])[], p: number) {
   return [z[1], z[2], z[3]]
 }
 
+// Whether About plays a scene at all. 1 Dec: Maz moved the coffee to the café post ("for my photo, it
+// can just be my photo for now"), so About is the framed portrait, still, as it was before the camera.
+// The scenes stay here, ready: set this to true to bring one back.
+const SCENE_ON = false
+
 function boot(s: HTMLElement) {
   try {
     s.setAttribute("data-booted", "")
@@ -180,7 +185,7 @@ export function AboutIntro() {
 
   useEffect(() => {
     const section = ref.current
-    if (!section) return
+    if (!section || !SCENE_ON) return
     if (!section.hasAttribute("data-booted")) boot(section)
     if (section.getAttribute("data-motion") !== "on") return
     const scene = section.querySelector<HTMLElement>(".about-scene")!
@@ -363,8 +368,8 @@ export function AboutIntro() {
 
   return (
     <section ref={ref} className="about-intro pb-20 pt-28 sm:pb-28 sm:pt-36" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
-      {TRACK_CSS && <style dangerouslySetInnerHTML={{ __html: TRACK_CSS }} />}
+      {SCENE_ON && <script dangerouslySetInnerHTML={{ __html: BOOT }} />}
+      {SCENE_ON && TRACK_CSS && <style dangerouslySetInnerHTML={{ __html: TRACK_CSS }} />}
       <div className="about-grid mx-auto grid max-w-[1312px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:px-12">
         <div className="about-text">
           <div className="about-text-inner">
@@ -398,6 +403,7 @@ export function AboutIntro() {
                   />
                 </div>
               </figure>
+              {SCENE_ON && (
               <div className="about-camera" aria-hidden="true">
                 <div className="about-canvas">
                   {OBJECT.layers.map((l) => (
@@ -417,6 +423,7 @@ export function AboutIntro() {
                   )}
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
