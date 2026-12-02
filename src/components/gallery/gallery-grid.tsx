@@ -5,7 +5,6 @@ import Image from "next/image"
 import { X } from "lucide-react"
 import Link from "next/link"
 import { GALLERY, photoSlug } from "@/lib/gallery"
-import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { SwipeCarousel } from "./swipe-carousel"
 
 interface GalleryGridProps {
@@ -16,17 +15,11 @@ interface GalleryGridProps {
 function GalleryImage({ src, alt, width, height, onClick }: {
   src: string; alt: string; width: number; height: number; onClick: () => void
 }) {
-  const { ref, isVisible } = useScrollReveal({ threshold: 0.05, once: true })
-
   return (
-    <div ref={ref}>
+    <div>
       <button
         onClick={onClick}
-        className="mb-4 block w-full overflow-hidden transition-all duration-700 hover:scale-[1.02]"
-        style={{
-          filter: isVisible ? "grayscale(0)" : "grayscale(1)",
-          opacity: isVisible ? 1 : 0.6,
-        }}
+        className="mb-4 block w-full overflow-hidden transition-transform duration-700 hover:scale-[1.02]"
       >
         <Image
           src={src}
