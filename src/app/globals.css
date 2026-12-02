@@ -112,8 +112,6 @@ body:has([data-tone="dark"]) .site-nav {
 .site-nav[data-solid] {
   background: var(--nav-solid);
   box-shadow: 0 1px 0 var(--nav-line);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 .site-nav .nav-fg { color: var(--nav-fg); }
 .site-nav .nav-link {
@@ -226,12 +224,9 @@ body:has([data-tone="dark"]) .site-nav {
   }
 }
 
-/* ─── Keyframes: Film grain ─── */
-@keyframes grain-shift {
-  0%, 100% { transform: translate(0, 0); }
-  25%  { transform: translate(-1px, 1px); }
-  50%  { transform: translate(1px, -1px); }
-  75%  { transform: translate(-1px, -1px); }
+/* The veil between rooms (page-transition.tsx) is added only when it dims, so it fades in from nothing */
+@starting-style {
+  .room-veil { opacity: 0 !important; }
 }
 
 /* ─── Keyframes: Pulse dot ─── */
@@ -644,9 +639,6 @@ body:has([data-tone="dark"]) .site-nav {
 
 /* ─── Utility classes ─── */
 @layer utilities {
-  .animate-grain {
-    animation: grain-shift 0.15s steps(4) infinite;
-  }
   .animate-pulse-dot {
     animation: pulse-dot 2s ease-in-out infinite;
   }

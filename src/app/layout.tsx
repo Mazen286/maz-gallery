@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { Inter_Tight, Newsreader } from "next/font/google"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
-import { GalleryChrome } from "@/components/layout/gallery-chrome"
 import { PageTransition } from "@/components/shared/page-transition"
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, NAV_LINKS } from "@/lib/constants"
 import "./globals.css"
@@ -101,7 +100,6 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <GalleryChrome />
         <Navbar />
         <main id="main-content" className="flex-1">
           <PageTransition>

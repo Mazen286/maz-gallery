@@ -11,6 +11,7 @@ interface PageTransitionProps {
 
 // Brief: long enough to read the placard, short enough not to feel like a gate
 const TOTAL_MS = 420
+const FADE_OUT_MS = 300
 
 export function PageTransition({ children }: PageTransitionProps) {
   const pathname = usePathname()
@@ -25,12 +26,23 @@ export function PageTransition({ children }: PageTransitionProps) {
     setDimmedFor(roomFor(pathname ?? "") ? pathname : null)
   }
 
-  // Lift the dim after the placard has had its moment
+  // Lift the dim after the placard has had its moment, then take the veil away once it has faded. It is
+  // only on the page while it is dimming: a full-screen layer left there, even invisible, costs a phone
+  // a screen's worth of graphics memory and helped make it draw the page late as you scrolled (1 Dec 2026)
+  const [lingering, setLingering] = useState(false)
   useEffect(() => {
     if (!dimmedFor) return
-    const t = setTimeout(() => setDimmedFor(null), TOTAL_MS)
+    const t = setTimeout(() => {
+      setDimmedFor(null)
+      setLingering(true)
+    }, TOTAL_MS)
     return () => clearTimeout(t)
   }, [dimmedFor])
+  useEffect(() => {
+    if (!lingering) return
+    const t = setTimeout(() => setLingering(false), FADE_OUT_MS)
+    return () => clearTimeout(t)
+  }, [lingering])
 
   if (reduced || pathname?.startsWith("/cafe-maz")) return <>{children}</>
 
@@ -40,12 +52,13 @@ export function PageTransition({ children }: PageTransitionProps) {
   return (
     <div className="relative">
       {/* Lights dim between rooms; a placard names where you are headed */}
+      {(dimmed || lingering) && (
       <div
-        className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center transition-opacity"
+        className="room-veil pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center transition-opacity"
         aria-hidden="true"
         style={{
           opacity: dimmed ? 1 : 0,
-          transitionDuration: dimmed ? "120ms" : "300ms",
+          transitionDuration: dimmed ? "120ms" : `${FADE_OUT_MS}ms`,
           background: "radial-gradient(ellipse at 50% 45%, #15171c 0%, #0d0e11 75%)",
         }}
       >
@@ -64,6 +77,7 @@ export function PageTransition({ children }: PageTransitionProps) {
           </div>
         )}
       </div>
+      )}
 
       {children}
     </div>
