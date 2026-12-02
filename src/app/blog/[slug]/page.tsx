@@ -3,7 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { BLOG_POSTS, getPost, formatDate } from "@/lib/blog"
-import { POST_CONTENT } from "@/components/blog/posts"
+import { POST_CONTENT, POST_HERO } from "@/components/blog/posts"
 import { ReadingProgress } from "@/components/blog/reading-progress"
 
 // Every published post is prerendered at build and served as a static file,
@@ -114,12 +114,19 @@ export default async function BlogPostPage({
           <p className="mt-5 font-display text-lg italic leading-relaxed text-ink-2 sm:text-xl">{post.description}</p>
           <p className="mt-5 text-[13px] text-ink-3">By Mazen Abugharbieh</p>
 
-          {/* Hero image */}
-          <div className="frame-light mt-10">
-            <div className="relative aspect-video overflow-hidden">
-              <Image src={post.image} alt={post.title} fill className="object-cover" preload sizes="(max-width: 768px) 92vw, 752px" />
+          {/* Hero: the post's picture, or its own opening (POST_HERO) */}
+          {POST_HERO[post.slug] ? (
+            (() => {
+              const Hero = POST_HERO[post.slug]
+              return <Hero />
+            })()
+          ) : (
+            <div className="frame-light mt-10">
+              <div className="relative aspect-video overflow-hidden">
+                <Image src={post.image} alt={post.title} fill className="object-cover" preload sizes="(max-width: 768px) 92vw, 752px" />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Article body */}
           <div className="reading-room prose prose-lg mt-14 max-w-none font-display text-ink/90 prose-headings:font-display prose-headings:font-normal prose-headings:text-ink prose-h2:mt-14 prose-h2:text-[28px] prose-h2:sm:text-[32px] prose-h3:mt-6 prose-h3:text-lg prose-h3:font-normal prose-h3:italic prose-h3:text-ink-2 prose-p:leading-[1.85] prose-a:text-brass-ink prose-a:decoration-brass-ink/40 prose-a:underline-offset-4 prose-strong:text-ink prose-blockquote:border-l-brass-ink/50 prose-blockquote:font-display prose-blockquote:italic prose-blockquote:text-ink-2 prose-hr:my-12 prose-hr:border-line prose-li:marker:text-ink-3">

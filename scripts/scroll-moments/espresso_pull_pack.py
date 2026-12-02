@@ -1,6 +1,10 @@
 """Pack the espresso pull's rendered layers for the About page, and write how each one moves as you scroll.
 
 python3 -I espresso_pull_pack.py <layersdir> <outdir> <layout.ts>
+CAFE=1 packs the café post's scene instead (rendered with CAFE=1): the tatreez cloth is the bottom layer,
+the pour runs over the whole scene (done by 0.9, then the full cup holds), and two flat pictures of the
+whole set are saved for before the layers take over: still_start (the empty cup) and still_end (the full
+one), cropped to the frame the page fits to the column.
 
 Each layer is cropped to its bounds and saved as WebP. Then, for the scene's progress p (0 when the
 picture pins, 1 when it lets go; the shot is pulled by 0.55, as the camera comes apart by then), each
@@ -42,7 +46,8 @@ def pack(name, bbox=None):
     boxes[name] = (x0, y0, x1 - x0, y1 - y0)
     return boxes[name]
 
-for n in ("cup", "stream", "stream_thin", "cup_front", "machine"):
+CAFE = os.environ.get("CAFE") == "1"
+for n in (["cloth"] if CAFE else []) + ["cup", "stream", "stream_thin", "cup_front", "machine"]:
     pack(n)
 # the two surfaces share one box, so they move and scale as one
 b1 = Image.open(f"{src}/layer_crema.png").getbbox()
@@ -58,6 +63,10 @@ FILL = (0.10, 0.46)    # the cup fills
 EARLY = (0.28, 0.44)   # the dark first coffee gives way to crema
 THIN = (0.43, 0.48)    # the streams thin to their last moments
 TAIL = (0.48, 0.55)    # and fall away from the spouts
+if CAFE:
+    # the café post's scene is only the pour: the same timing, stretched to end at 0.9 of its scroll room
+    K = 0.9 / TAIL[1]
+    SLIDE, FILL, EARLY, THIN, TAIL = [tuple(v * K for v in t) for t in (SLIDE, FILL, EARLY, THIN, TAIL)]
 
 def span(p, ab):
     a, b = ab
@@ -104,9 +113,9 @@ def track(fn, ps):
     keep.append(pts[-1])
     return keep
 
-PS = sorted(set([0.0, 1.0] + [round(i / 400, 4) for i in range(0, 241)]))
+PS = sorted(set([0.0, 1.0] + [round(i / 400, 4) for i in range(0, 401 if CAFE else 241)]))
 
-layers = [box("cup")]
+layers = ([box("cloth")] if CAFE else []) + [box("cup")]
 cx, cy = boxes["crema"][0], boxes["crema"][1]
 def crema_fn(early):
     def fn(p):
@@ -147,8 +156,9 @@ layers += [box("cup_front"), box("machine")]
 
 # the whole set at rest, and the framing while the shot pulls: a gentle push-in (PUSH times closer) on
 # the whole set, a little low so the cup is nearer the middle, with nothing cut off at the edges
-xs = [boxes[n][0] for n in ("cup", "machine")] + [boxes[n][0] + boxes[n][2] for n in ("cup", "machine")]
-ys = [boxes[n][1] for n in ("cup", "machine")] + [boxes[n][1] + boxes[n][3] for n in ("cup", "machine")]
+STATIC = (["cloth"] if CAFE else []) + ["cup", "machine"]
+xs = [boxes[n][0] for n in STATIC] + [boxes[n][0] + boxes[n][2] for n in STATIC]
+ys = [boxes[n][1] for n in STATIC] + [boxes[n][1] + boxes[n][3] for n in STATIC]
 assembled = {"x": min(xs), "y": min(ys), "w": max(xs) - min(xs), "h": max(ys) - min(ys)}
 spout_y = min(s["spout"][1] for s in meta["streams"])
 saucer_y = boxes["cup"][1] + boxes["cup"][3]
@@ -158,7 +168,10 @@ acx, acy = assembled["x"] + assembled["w"] / 2, assembled["y"] + assembled["h"] 
 focus = {"x": acx - fh / 2, "y": acy + 0.06 * assembled["h"] - fh / 2, "w": fh, "h": fh}
 print("push-in during the pour x%.2f" % ((0.94 / max(focus["w"], focus["h"])) / (0.78 / max(assembled["w"], assembled["h"]))))
 
-layout = {"size": RES, "reveal": FULL, "assembled": assembled, "focus": focus, "layers": layers}
+# the café scene's frame: the whole set with a little room round it, which the page fits to the column
+M_ = 0.03 * max(assembled["w"], assembled["h"])
+frame = {"x": assembled["x"] - M_, "y": assembled["y"] - M_, "w": assembled["w"] + 2 * M_, "h": assembled["h"] + 2 * M_}
+layout = {"size": RES, "reveal": FULL, "assembled": assembled, "focus": focus, "frame": frame, "layers": layers}
 json.dump(layout, open(f"{out}/layout.json", "w"), indent=1)
 
 # ---------------------------------------------------------------- check: stack the layers as the page does
@@ -202,6 +215,8 @@ def stack(p):
 A = assembled
 crop = (int(A["x"]) - 20, int(A["y"]) - 20, int(A["x"] + A["w"]) + 20, int(A["y"] + A["h"]) + 20)
 moments = [0.0, 0.07, 0.1, 0.13, 0.2, 0.3, 0.38, 0.44, 0.47, 0.5, 0.53, 0.56]
+if CAFE:
+    moments = [round(m * K, 3) for m in moments]
 tiles = [stack(p).crop(crop).convert("RGB") for p in moments]
 tw, th = tiles[0].size
 k = 360 / th
@@ -215,6 +230,26 @@ if os.path.exists(f"{src}/still.png"):
     a = stack(THIN[0]).crop(crop).convert("RGB"); b = ref.crop(crop).convert("RGB")
     pair = Image.new("RGB", (a.width * 2, a.height)); pair.paste(a, (0, 0)); pair.paste(b, (a.width, 0))
     pair.resize((pair.width // 2, pair.height // 2)).save(f"{src}/check_full.jpg", quality=90)
+
+if CAFE:
+    # the flat pictures shown before the layers take over: the empty cup (for visitors who will see the
+    # pour) and the full one (for everyone else), on transparent, cropped to the frame
+    fx0, fy0 = int(round(frame["x"])), int(round(frame["y"]))
+    fbox = (fx0, fy0, fx0 + int(round(frame["w"])), fy0 + int(round(frame["h"])))
+    def flat(p):
+        global P
+        P = p
+        c = Image.new("RGBA", (RES, RES), (0, 0, 0, 0))
+        for l in layers:
+            draw(c, l)
+        return c.crop(fbox)
+    for name, p in (("still_start", 0.0), ("still_end", 1.0)):
+        im = flat(p)
+        w = 1400
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        path = f"{out}/{name}.webp"
+        im.save(path, quality=82, alpha_quality=85, method=6)
+        print(name, os.path.getsize(path) // 1024, "KB", im.size)
 
 # ---------------------------------------------------------------- the page's layout, in its 1200 frame
 def half(v):
@@ -234,8 +269,18 @@ def compact(text):
     return re.sub(r"\[\s*(-?[\d.]+(?:,\s*-?[\d.]+)*)\s*\]", lambda m: "[" + ", ".join(m.group(1).split()).replace(",,", ",") + "]", text)
 ts = {"size": RES // 2, "reveal": [half(v) for v in FULL],
       "assembled": {k: half(v) for k, v in assembled.items()}, "focus": {k: half(v) for k, v in focus.items()},
+      "frame": {k: half(v) for k, v in frame.items()},
       "layers": [half_layer(l) for l in layers]}
-open(ts_path, "w").write(
+HEAD_CAFE = """// The café post's espresso pour (src/components/blog/cafe-pour.tsx): where each rendered layer sits in the
+// render's own frame (a 1200 square; the files are drawn at twice that) and how it moves as you scroll.
+// Written by scripts/scroll-moments/espresso_pull_pack.py (CAFE=1) from the Blender scene
+// (espresso_pull.py, CAFE=1); see there. A track's stops are [progress, y offset, scale, opacity],
+// straight lines between them; progress is the scene's, 0 when it pins and 1 when it lets go, and the
+// pour is done by 0.9. A layer with children is a window that clips them (each stream, cut off where it
+// meets the coffee). origin is the point a layer scales about (the coffee's surface, about its centre).
+// frame is the box the page fits to the column, the same box the two flat pictures are cropped to.
+export const CAFE_POUR = """
+open(ts_path, "w").write(HEAD_CAFE + compact(json.dumps(ts, indent=1)) + " as const\n" if CAFE else
 """// The espresso pull, as the About page stacks it: where each rendered layer sits in the render's own
 // frame (a 1200 square; the files are drawn at twice that) and how it moves as you scroll. Written by
 // scripts/scroll-moments/espresso_pull_pack.py from the Blender scene (espresso_pull.py); see there.

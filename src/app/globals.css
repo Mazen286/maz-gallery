@@ -604,6 +604,55 @@ body:has([data-tone="dark"]) .site-nav {
   .about-intro[data-motion="on"] { --pin-top: 76px; --pin-margin: 76px; }
 }
 
+/* ─── The café post's espresso pour (src/components/blog/cafe-pour.tsx) ───
+   Still by default: one flat picture of the full cup, at the column's width. With data-motion="on" the
+   pour gets its scroll room and pins under the header; the empty cup's picture shows until the layers are
+   in (data-scene="ready"), then the layers take over in the same place and scroll pours the shot. Where
+   the browser can tie animations to scroll it moves the layers itself; elsewhere the script does. */
+.cafe-pour-visual { position: relative; width: 100%; }
+.cafe-pour-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cafe-pour-start, .cafe-pour-scene { display: none; }
+.cafe-pour[data-motion="on"] {
+  --scene-h: 240lvh;
+  --pin-top: 64px;
+  height: var(--scene-h);
+}
+.cafe-pour[data-motion="on"] .cafe-pour-pin {
+  position: sticky;
+  top: var(--pin-top);
+  height: calc(100lvh - var(--pin-top));
+}
+.cafe-pour[data-motion="on"] .cafe-pour-visual { height: 100%; aspect-ratio: auto !important; }
+.cafe-pour[data-motion="on"] .cafe-pour-end { display: none; }
+.cafe-pour[data-motion="on"] .cafe-pour-start { display: block; transition: opacity 250ms ease-out; }
+.cafe-pour[data-motion="on"] .cafe-pour-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-out;
+}
+.cafe-pour[data-scene="ready"] .cafe-pour-scene { opacity: 1; }
+.cafe-pour[data-scene="ready"] .cafe-pour-start { opacity: 0; }
+.cafe-pour-canvas { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+.cafe-layer { position: absolute; max-width: none; }
+.cafe-pour[data-motion="on"] .cafe-layer { will-change: transform; }
+@supports (animation-timeline: view()) {
+  .cafe-pour[data-motion="on"] { view-timeline: --pour block; }
+  .cafe-pour[data-scene="ready"] .cafe-layer {
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --pour;
+    animation-range: cover calc(100lvh - var(--pin-top)) cover var(--scene-h);
+  }
+}
+@media (min-width: 1024px) {
+  .cafe-pour[data-motion="on"] { --pin-top: 76px; }
+}
+
 /* Home hero entrance (hero.tsx) */
 @keyframes heroRise {
   from { opacity: 0; transform: translateY(24px); }
