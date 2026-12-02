@@ -137,7 +137,12 @@ export async function POST(req: Request) {
 
   const secret = turnstileSecret(env)
   if (secret) {
-    const human = await verifyTurnstile(secret, clean(body.turnstileToken, 2048), ip)
+    const token = clean(body.turnstileToken, 2048)
+    if (!token) {
+      // the page sent before its check had a token (it waits for one now; an older copy of the page may not)
+      return Response.json({ error: "The bot check hadn't finished. Give it a moment and send again." }, { status: 403 })
+    }
+    const human = await verifyTurnstile(secret, token, ip)
     if (!human) {
       return Response.json({ error: "The bot check didn't pass. Try once more, or email me directly." }, { status: 403 })
     }

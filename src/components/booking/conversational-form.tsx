@@ -67,11 +67,18 @@ export function ConversationalForm() {
   const [status, setStatus] = useState<Status>("idle")
   const [errorText, setErrorText] = useState("")
   const [honeypot, setHoneypot] = useState("")
-  // Turnstile token for this submission; widgets are single-use and reset after a failed send
-  const [turnstileToken, setTurnstileToken] = useState("")
+  // Turnstile token for this submission; widgets are single-use and reset after a failed send. A token
+  // is good for five minutes from when it is issued, and the check starts when the form opens, so someone
+  // who takes longer than that to write would send a dead one (1 Dec 2026: a friend of Maz's got "The bot
+  // check didn't pass"). So Send only goes with a token under four and a half minutes old; otherwise it
+  // asks for a fresh one and sends as soon as it arrives.
+  const token = useRef("") // held in a ref so a send fired the moment it arrives reads it
   const [turnstileState, setTurnstileState] = useState<"pending" | "ready" | "unavailable">("pending")
   const turnstileHost = useRef<HTMLDivElement>(null)
   const turnstileId = useRef<string | null>(null)
+  const tokenAt = useRef(0)
+  const sendWhenReady = useRef(false)
+  const sendRef = useRef<() => void>(() => {})
   const startedAt = useRef(Date.now())
   const chatRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
@@ -126,12 +133,27 @@ export function ConversationalForm() {
           action: TURNSTILE_ACTION,
           appearance: "interaction-only",
           theme: "light",
-          callback: (token: string) => {
-            setTurnstileToken(token)
+          "refresh-expired": "auto",
+          "refresh-timeout": "auto",
+          callback: (t: string) => {
+            tokenAt.current = Date.now()
+            token.current = t
             setTurnstileState("ready")
+            // they pressed Send while it was fetching a fresh token: send now
+            if (sendWhenReady.current) {
+              sendWhenReady.current = false
+              sendRef.current()
+            }
           },
-          "expired-callback": () => setTurnstileToken(""),
-          "error-callback": () => setTurnstileState("unavailable"),
+          // expired: Turnstile fetches a new one by itself; until then Send waits
+          "expired-callback": () => {
+            token.current = ""
+            setTurnstileState("pending")
+          },
+          "error-callback": () => {
+            token.current = ""
+            setTurnstileState("unavailable")
+          },
         })
       } catch {
         setTurnstileState("unavailable")
@@ -195,7 +217,27 @@ export function ConversationalForm() {
     setMessages((prev) => [...prev, { type: "question", text: `Let's fix that. ${STEPS[idx].question}` }])
   }
 
+  // Ask the widget for a fresh token (after a failure, or when the one we hold is old or gone)
+  const freshToken = () => {
+    token.current = ""
+    // no widget (its script was blocked): nothing to retry, so the email fallback stays on offer
+    if (!turnstileId.current || !window.turnstile) {
+      sendWhenReady.current = false
+      setTurnstileState("unavailable")
+      return
+    }
+    setTurnstileState("pending")
+    window.turnstile.reset(turnstileId.current)
+  }
+
   const handleSend = async () => {
+    // No token, or one that the server would turn down as expired: get a fresh one and send when it lands
+    if (!token.current || Date.now() - tokenAt.current > 270_000) {
+      sendWhenReady.current = true
+      setErrorText("")
+      freshToken()
+      return
+    }
     setStatus("sending")
     setErrorText("")
     try {
@@ -207,7 +249,7 @@ export function ConversationalForm() {
           photo: photo ? photoSlug(photo) : undefined,
           website: honeypot,
           startedAt: startedAt.current,
-          turnstileToken,
+          turnstileToken: token.current,
         }),
       })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
@@ -222,12 +264,9 @@ export function ConversationalForm() {
       setStatus("failed")
     }
     // A token is single-use: get a fresh one before any retry
-    if (turnstileId.current && window.turnstile) {
-      setTurnstileToken("")
-      setTurnstileState("pending")
-      window.turnstile.reset(turnstileId.current)
-    }
+    freshToken()
   }
+  sendRef.current = handleSend
 
   const mailtoFallback = `mailto:${EMAIL}?subject=${encodeURIComponent(`Hello from ${answers.name ?? ""}`)}&body=${encodeURIComponent(answers.message ?? "")}`
 
@@ -332,7 +371,7 @@ export function ConversationalForm() {
                 </p>
               )}
               <button
-                onClick={handleSend}
+                onClick={turnstileState === "unavailable" ? freshToken : handleSend}
                 disabled={status === "sending" || turnstileState === "pending"}
                 className="btn btn-ink mt-4 w-full disabled:cursor-wait disabled:bg-ink-2"
               >
@@ -340,9 +379,11 @@ export function ConversationalForm() {
                   ? "Sending…"
                   : turnstileState === "pending"
                     ? "One moment…"
-                    : status === "failed"
-                      ? "Try again"
-                      : "Send message"}
+                    : turnstileState === "unavailable"
+                      ? "Try the bot check again"
+                      : status === "failed"
+                        ? "Try again"
+                        : "Send message"}
               </button>
             </div>
           )}
