@@ -61,6 +61,13 @@ export const metadata: Metadata = {
   },
 }
 
+const AVIF_FALLBACK =
+  'addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG"||t.dataset.webp)return;' +
+  'var u=t.currentSrc||t.src||"";if(!/\\/i\\/[^/]+\\.avif$/.test(u))return;t.dataset.webp="1";' +
+  'var f=function(x){if(x.srcset)x.srcset=x.srcset.replace(/\\.avif/g,".webp")};' +
+  'if(t.parentNode&&t.parentNode.tagName==="PICTURE")[].forEach.call(t.parentNode.querySelectorAll("source"),f);' +
+  'f(t);t.src=t.src.replace(/\\.avif$/,".webp")},true)'
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -69,6 +76,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interTight.variable} ${newsreader.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* Pictures are served as AVIF (src/lib/image-loader.ts). A browser too old to read one (Safari
+            before 16.4) fails to load it; this swaps in the WebP made beside it, once per picture. */}
+        <script dangerouslySetInnerHTML={{ __html: AVIF_FALLBACK }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify({

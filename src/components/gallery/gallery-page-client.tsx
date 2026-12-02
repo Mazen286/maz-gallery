@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Shuffle, Grid3x3, Eye, Gamepad2, ArrowLeft, CalendarDays, MapPin } from "lucide-react"
 import { SectionHead } from "@/components/shared/section-head"
 import { GALLERY, LOCATIONS, ORDERED_GALLERY, wingLabel, wingSlug, type GalleryImage } from "@/lib/gallery"
@@ -19,7 +19,6 @@ type ViewMode = "wings" | "map" | "exhibition" | "grid"
 const VIEWS: ViewMode[] = ["wings", "map", "exhibition", "grid"]
 
 export function GalleryPageClient() {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -69,8 +68,10 @@ export function GalleryPageClient() {
     const url = qs ? `${pathname}?${qs}` : pathname
     if (url === lastUrl.current) return
     lastUrl.current = url
-    router.replace(url, { scroll: false })
-  }, [view, location, liveIndex, pathname, router])
+    // The address is only a bookmark of where you are, so it is rewritten in place. (router.replace
+    // asked the server for the page again on every photo: a 67 KB round trip per swipe.)
+    window.history.replaceState(null, "", url)
+  }, [view, location, liveIndex, pathname])
 
   const openWing = (loc: string) => {
     setLocation(loc)

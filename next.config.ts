@@ -7,10 +7,13 @@ initOpenNextCloudflareForDev()
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
+  // Pictures are made ahead of time (scripts/build-images.mjs) and addressed by src/lib/image-loader.ts.
+  // Keep these widths in step with WIDTHS in that script.
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Photographs never change once published; let optimized variants live a year
-    minimumCacheTTL: 31536000,
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: [640, 828, 1080, 1440, 1920, 2560, 3840],
+    imageSizes: [96, 256, 384],
   },
   async headers() {
     return [

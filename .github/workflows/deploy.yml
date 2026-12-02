@@ -30,6 +30,15 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Picture sizes made by scripts/build-images.mjs. Names carry a hash of the source picture, so files
+      # from an earlier run are reused and only new or changed pictures are encoded.
+      - uses: actions/cache@v4
+        with:
+          path: public/i
+          key: picture-sizes-${{ hashFiles('scripts/build-images.mjs') }}-${{ github.run_id }}
+          restore-keys: |
+            picture-sizes-${{ hashFiles('scripts/build-images.mjs') }}-
+
       - name: Build and deploy
         run: pnpm run deploy
         env:

@@ -9,6 +9,7 @@ const SETTLE_MS = 340
 const DIST_FRACTION = 0.16 // drag past 16% of the width to commit
 const VELOCITY = 0.4 // px/ms flick threshold
 const EDGE_RESISTANCE = 0.32 // rubber-band drag at the first/last photo
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
 
 interface SwipeCarouselProps {
   images: GalleryImage[]
@@ -23,6 +24,12 @@ interface SwipeCarouselProps {
  * time, commits to the next/previous photo on a flick or a long-enough
  * swipe, and rubber-bands at the ends. Keyboard arrows and (on hover-
  * capable screens) edge chevrons drive the same motion.
+ *
+ * Every press counts. The index changes the moment a press or swipe lands
+ * and the strip glides to it; a second press mid-glide just moves the
+ * target on. (Until 2 Dec 2026 the index changed only after a 340 ms slide,
+ * and presses during the slide were dropped: five quick presses moved one
+ * photo.) The drag moves the strip directly, without re-rendering.
  */
 export function SwipeCarousel({
   images,
@@ -33,8 +40,7 @@ export function SwipeCarousel({
 }: SwipeCarouselProps) {
   const count = images.length
   const containerRef = useRef<HTMLDivElement>(null)
-  const [dragX, setDragX] = useState(0)
-  const [settling, setSettling] = useState(false)
+  const stripRef = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
 
   const idxRef = useRef(index)
@@ -49,45 +55,27 @@ export function SwipeCarousel({
     vel: number
     axis: null | "x" | "y"
   } | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const widthOf = () =>
     containerRef.current?.offsetWidth ||
     (typeof window !== "undefined" ? window.innerWidth : 1)
 
-  const clearTimer = () => {
-    if (timer.current) {
-      clearTimeout(timer.current)
-      timer.current = null
-    }
+  // Where the strip rests for a photo, plus how far a finger has pulled it
+  const place = (i: number, dx: number, glide: boolean) => {
+    const strip = stripRef.current
+    if (!strip) return
+    strip.style.transition = glide ? `transform ${SETTLE_MS}ms ${EASE}` : "none"
+    strip.style.transform = `translate3d(calc(${-i * 100}% + ${dx}px), 0, 0)`
   }
 
-  // Animate to next (1), previous (-1), or snap back (0)
-  const settle = useCallback(
+  // Move to the next (1) or previous (-1) photo, or back to rest (0)
+  const go = useCallback(
     (dir: -1 | 0 | 1) => {
-      const w = widthOf()
       const i = idxRef.current
-      clearTimer()
-      setDragging(false)
-      setSettling(true)
-      if (dir === 1 && i < count - 1) {
-        setDragX(-w)
-        timer.current = setTimeout(() => {
-          onIndexChange(i + 1)
-          setDragX(0)
-          setSettling(false)
-        }, SETTLE_MS)
-      } else if (dir === -1 && i > 0) {
-        setDragX(w)
-        timer.current = setTimeout(() => {
-          onIndexChange(i - 1)
-          setDragX(0)
-          setSettling(false)
-        }, SETTLE_MS)
-      } else {
-        setDragX(0)
-        timer.current = setTimeout(() => setSettling(false), SETTLE_MS)
-      }
+      const to = Math.max(0, Math.min(count - 1, i + dir))
+      idxRef.current = to
+      place(to, 0, true)
+      if (to !== i) onIndexChange(to)
     },
     [count, onIndexChange]
   )
@@ -97,20 +85,17 @@ export function SwipeCarousel({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault()
-        settle(1)
+        go(1)
       } else if (e.key === "ArrowLeft") {
         e.preventDefault()
-        settle(-1)
+        go(-1)
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [settle])
-
-  useEffect(() => () => clearTimer(), [])
+  }, [go])
 
   const onDown = (e: React.PointerEvent) => {
-    if (settling) return
     gesture.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -149,35 +134,36 @@ export function SwipeCarousel({
     const i = idxRef.current
     let eff = dx
     if ((i === 0 && dx > 0) || (i === count - 1 && dx < 0)) eff = dx * EDGE_RESISTANCE
-    setDragX(eff)
+    place(i, eff, false)
   }
 
   const onUp = () => {
     const g = gesture.current
     gesture.current = null
-    if (!g || g.axis !== "x") {
-      setDragging(false)
-      return
-    }
+    setDragging(false)
+    if (!g || g.axis !== "x") return
     const w = widthOf()
     const dx = g.lastX - g.startX
-    if (dx < -w * DIST_FRACTION || g.vel < -VELOCITY) settle(1)
-    else if (dx > w * DIST_FRACTION || g.vel > VELOCITY) settle(-1)
-    else settle(0)
+    // A finger that stopped before lifting is placing the photo, not flicking it
+    if (performance.now() - g.lastT > 120) g.vel = 0
+    if (dx < -w * DIST_FRACTION || g.vel < -VELOCITY) go(1)
+    else if (dx > w * DIST_FRACTION || g.vel > VELOCITY) go(-1)
+    else go(0)
   }
 
-  // Only render a small window of slides around the current index
+  // Only a small window of slides around the current photo is on the page: three each side, so a run
+  // of quick presses never glides past an empty slot
   const slides: number[] = []
-  for (let i = index - 2; i <= index + 2; i++) {
+  for (let i = index - 3; i <= index + 3; i++) {
     if (i >= 0 && i < count) slides.push(i)
   }
 
   const arrow = (dir: -1 | 1) => (
     <button
       onPointerDown={(e) => e.stopPropagation()}
-      onClick={() => settle(dir)}
+      onClick={() => go(dir)}
       aria-label={dir === 1 ? "Next photo" : "Previous photo"}
-      className={`absolute top-1/2 z-10 hidden -translate-y-1/2 size-11 items-center justify-center rounded-full bg-wall/60 text-ivory opacity-0 backdrop-blur-sm transition-all duration-200 hover:bg-wall/85 focus-visible:opacity-100 group-hover:opacity-100 sm:flex ${
+      className={`absolute top-1/2 z-10 hidden -translate-y-1/2 size-11 items-center justify-center rounded-full bg-wall/75 text-ivory opacity-0 transition-all duration-200 hover:bg-wall/90 focus-visible:opacity-100 group-hover:opacity-100 sm:flex ${
         dir === 1 ? "right-3" : "left-3"
       }`}
     >
@@ -200,19 +186,19 @@ export function SwipeCarousel({
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
+      {/* The strip's place is set by place(), never by a render, so a glide in progress is not
+          restarted when the index changes; this style is only where it starts */}
       <div
+        ref={stripRef}
         className="relative h-full w-full"
-        style={{
-          transform: `translate3d(calc(${-index * 100}% + ${dragX}px), 0, 0)`,
-          transition: settling
-            ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
-            : "none",
-          willChange: "transform",
-        }}
+        style={{ transform: `translate3d(${-index * 100}%, 0, 0)`, willChange: "transform" }}
       >
         {slides.map((i) => {
           const img = images[i]
           const isCurrent = i === index
+          // The photo on show and its two neighbours each side are fetched at once, so the next one is
+          // already there when it slides in; the outer pair wait until they come near
+          const near = Math.abs(i - index) <= 2
           return (
             <div
               key={img.src}
@@ -226,8 +212,10 @@ export function SwipeCarousel({
                 fill
                 draggable={false}
                 className="pointer-events-none select-none object-contain"
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                {...(isCurrent ? { preload: true } : { loading: "lazy" as const })}
+                sizes="(max-width: 1024px) calc(100vw - 32px), 1024px"
+                {...(isCurrent
+                  ? { preload: true }
+                  : { loading: near ? ("eager" as const) : ("lazy" as const), fetchPriority: "low" as const })}
               />
             </div>
           )

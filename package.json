@@ -4,16 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 2892",
-    "build": "next build",
+    "build": "pnpm images && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint",
-    "preview": "opennextjs-cloudflare build && node scripts/check-build-secrets.mjs && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && node scripts/check-build-secrets.mjs && opennextjs-cloudflare deploy",
+    "preview": "pnpm images && opennextjs-cloudflare build && node scripts/check-build-secrets.mjs && opennextjs-cloudflare preview",
+    "deploy": "pnpm images && opennextjs-cloudflare build && node scripts/check-build-secrets.mjs && opennextjs-cloudflare deploy",
     "snap:cafe-card": "tsx scripts/snap-cafe-project-card.ts",
     "playlist-covers": "tsx scripts/playlist-covers.ts",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "images": "node scripts/build-images.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",
