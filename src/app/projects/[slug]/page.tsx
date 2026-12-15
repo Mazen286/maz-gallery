@@ -9,6 +9,7 @@ import { SITE_URL, AUTHOR_NAME } from "@/lib/constants"
 import { SectionHead } from "@/components/shared/section-head"
 import { FadeIn } from "@/components/shared/fade-in"
 import { ProjectCard } from "@/components/projects/project-card"
+import { ArrowOut } from "@/components/shared/arrow-out"
 import { CastBand } from "@/components/projects/cast-band"
 import { ClipHero } from "@/components/projects/clip-hero"
 import { Moments } from "@/components/projects/moments"
@@ -136,12 +137,13 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
       className="btn btn-ivory"
     >
       {page.link.label}
-      {external && <span aria-hidden="true">&#8599;</span>}
+      {external && <ArrowOut />}
     </a>
   )
 
-  const titleBlock = (
-    <FadeIn immediate>
+  // The title in two parts, so a clip can stand between them on phones (clip-hero.tsx)
+  const titleHead = (
+    <>
       <nav aria-label="Breadcrumb">
         <ol className="label flex flex-wrap items-center gap-x-2 text-ivory">
           <li>
@@ -159,6 +161,10 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
       >
         {page.title}
       </h1>
+    </>
+  )
+  const titleRest = (
+    <>
       <p className="mt-6 max-w-[38rem] font-display text-lg leading-relaxed text-ivory/90 sm:text-xl">{page.summary}</p>
       <div className="mt-8 flex flex-wrap items-center gap-3">
         {mainButton}
@@ -166,6 +172,12 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
           All projects
         </Link>
       </div>
+    </>
+  )
+  const titleBlock = (
+    <FadeIn immediate>
+      {titleHead}
+      {titleRest}
     </FadeIn>
   )
 
@@ -176,9 +188,12 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
 
       {/* Hero: key art full-bleed for the games, framed for logos and dashboards */}
       {page.clip ? (
-        <ClipHero clip={page.clip} mood={mood}>
-          {titleBlock}
-        </ClipHero>
+        <ClipHero
+          clip={page.clip}
+          mood={mood}
+          head={<FadeIn immediate>{titleHead}</FadeIn>}
+          rest={<FadeIn immediate>{titleRest}</FadeIn>}
+        />
       ) : bleed ? (
         <section className="relative flex min-h-[min(86svh,820px)] items-end overflow-hidden bg-wall">
           <Image
@@ -378,7 +393,7 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
               className="btn btn-ink shrink-0"
             >
               {page.link.label}
-              {external && <span aria-hidden="true">&#8599;</span>}
+              {external && <ArrowOut />}
             </a>
           </div>
 
