@@ -18,6 +18,23 @@ export type Shot = {
   frame?: "phone" | "wide"
 }
 
+/** One figure in a page's "Meet the cast" band: a transparent full-body cut-out */
+export type CastFigure = {
+  name: string
+  /** One short line under the name */
+  line: string
+  src: string
+  alt: string
+  width: number
+  height: number
+  /**
+   * "standing" (the default): feet on the band's floor. Every standing figure's picture is cut to the same frame,
+   * feet on the bottom edge and the crown of the head the same way down, so one height for all keeps them at one scale.
+   * "flying": a machine seen from above, held over the floor with its shadow under it.
+   */
+  kind?: "standing" | "flying"
+}
+
 export type ProjectPage = {
   slug: string
   /** Equals the title in ALL_PROJECTS (src/lib/projects.ts) */
@@ -36,6 +53,8 @@ export type ProjectPage = {
   /** "bleed": text-free wide art that can sit full-bleed behind the title. "framed": logos, dashboards, screenshots */
   heroStyle?: "bleed" | "framed"
   shots: Shot[]
+  /** Optional "Meet the cast" band: the people, then (after them) a few machines */
+  cast?: { people: CastFigure[]; machines?: CastFigure[] }
   link: { href: string; label: string }
   sameAs: string[]
   dateCreated?: string
@@ -851,6 +870,53 @@ export const PROJECT_PAGES: ProjectPage[] = [
         frame: "phone",
       },
     ],
+    cast: {
+      people: [
+        {
+          name: "Nadia",
+          line: "Salvage runner. Runs the yard.",
+          src: `${IMG}/descent/cast/nadia.webp`,
+          alt: "Nadia, a raven in a charcoal work jacket, a crowbar on her shoulder and a coil of cable across her chest",
+          width: 441,
+          height: 900,
+        },
+        {
+          name: "Pax",
+          line: "Arcade keeper. Calls each legend down.",
+          src: `${IMG}/descent/cast/pax.webp`,
+          alt: "Pax, with spiky blond hair and a purple bomber jacket, holding up an arcade token",
+          width: 294,
+          height: 900,
+        },
+        {
+          name: "Suki",
+          line: "Night trader. Her table opens at dusk.",
+          src: `${IMG}/descent/cast/suki.webp`,
+          alt: "Suki, a gecko in a navy hooded cloak, holding up a lit paper lantern",
+          width: 452,
+          height: 900,
+        },
+        {
+          name: "Bez",
+          line: "Noodle cook. Feeds the whole block.",
+          src: `${IMG}/descent/cast/bez.webp`,
+          alt: "Bez, a beaver in a navy chef's jacket and a cream apron, with a ladle and a bowl of noodle soup",
+          width: 498,
+          height: 900,
+        },
+      ],
+      machines: [
+        {
+          name: "The Deadman",
+          line: "The freight line's legend.",
+          src: `${IMG}/descent/cast/the-deadman.webp`,
+          alt: "The Deadman, a brass machine with a red core and four burning exhausts, seen from above",
+          width: 420,
+          height: 452,
+          kind: "flying",
+        },
+      ],
+    },
     link: { href: "https://figmentgaming.com/minigames/descent", label: "Play it" },
     sameAs: ["https://figmentgaming.com/minigames/descent"],
     related: ["runes-brewstorm", "ink-and-knuckles-2", "figment-gaming"],
@@ -865,6 +931,8 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "~/figment-gaming/src/games/minigames/descent: ships.ts (the yard's ships, upgrade tracks, tricks), pilots.ts, reel.ts, leaderboard.ts, backdrop.ts, bay.ts, mods.ts, ClimbGame.tsx (canvas)",
       "~/figment-gaming/public/images/og/figment-minigames.jpg (key art: the game's own ships, machines and Tidewall Docks, the hub's link picture)",
       "Screenshots: taken 14 Dec 2026 from origin/master on a 390x844 phone viewport (dev build, legend reached with the dev hooks)",
+      "Meet the cast (Maz's yes, 14 Dec 2026): names and trades from pilots.ts PILOTS; Nadia's yard from Hangar.tsx and this page's 'Nadia's yard'; 'calls each legend down' from story.ts PAX_BOSS_*; Suki's table at dusk and Bez feeding the block from runes/data/npcs.ts (night_trader, noodle_cook)",
+      "Cast art, the shipped look: Pax, Suki and Bez from the cast library's fullbody.png, the paintings their Descent loops were animated from; Nadia from frame one of nadia_sheet_h1_raw.png (bird_audit/nadia_hands/descent), the hands look Descent ships as nadia_h1_sheet.webp since 8 Dec 2026; the Deadman from frame one of the art bucket's foes/the_deadman.webp",
     ],
   },
 ]

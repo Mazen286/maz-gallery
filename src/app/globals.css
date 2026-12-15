@@ -215,6 +215,35 @@ body:has([data-tone="dark"]) .site-nav {
   color: var(--brass-ink);
 }
 
+/* ─── Meet the cast (project pages, components/projects/cast-band.tsx) ───
+   --fig-h: the one height every standing figure is drawn at, from the column's width and the widest figure
+   (--a, its width over height with a little air), so the widest always fits and all keep one scale.
+   --m: people to a row on tablets (at most four). --n: everyone, people and machines, in one row from 1024 px.
+   Columns sit edge to edge so each row's plinth runs unbroken. */
+.cast-stage {
+  --fig-h: min(280px, calc((50vw - 32px) / var(--a)));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cast-stage > .cast-machine { grid-column: 1 / -1; }
+.cast-flying {
+  width: min(220px, calc(var(--fig-h) * 0.6));
+  margin-bottom: calc(var(--fig-h) * 0.12);
+}
+@media (min-width: 768px) {
+  .cast-stage {
+    --fig-h: min(300px, calc((100vw - 64px) / var(--m) / var(--a)));
+    grid-template-columns: repeat(var(--m), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cast-stage {
+    --fig-h: min(400px, calc((min(100vw, 1312px) - 96px) / var(--n) / var(--a)));
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .cast-stage > .cast-machine { grid-column: auto; }
+}
+
 /* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
   *,

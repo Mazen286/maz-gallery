@@ -9,6 +9,7 @@ import { SITE_URL, AUTHOR_NAME } from "@/lib/constants"
 import { SectionHead } from "@/components/shared/section-head"
 import { FadeIn } from "@/components/shared/fade-in"
 import { ProjectCard } from "@/components/projects/project-card"
+import { CastBand } from "@/components/projects/cast-band"
 
 // One page per project in the wing, prerendered. Figment Forever keeps its own
 // hand-built page (its static folder wins over this route).
@@ -250,6 +251,9 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
             )}
           </div>
         </section>
+
+        {/* Meet the cast, on the pages that have one */}
+        {page.cast && <CastBand people={page.cast.people} machines={page.cast.machines} />}
 
         {/* How it was built */}
         <section className="mx-auto max-w-[1312px] px-5 pb-8 pt-16 sm:px-8 sm:pt-24 lg:px-12">
