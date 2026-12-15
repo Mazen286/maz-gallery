@@ -296,11 +296,11 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
         {/* The way out, and more from the wing */}
         <section className="mx-auto max-w-[1312px] px-5 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:px-12">
           <div className="flex flex-col items-start gap-6 border-y border-line py-10 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-xl font-display text-[24px] leading-snug sm:text-[28px]">
+            <p className="max-w-xl font-display text-[24px] leading-snug sm:text-[28px] lg:max-w-none">
               {external ? (
                 <>
                   {page.title} lives at{" "}
-                  <span className="italic text-brass-ink [overflow-wrap:anywhere]">
+                  <span className="italic text-brass-ink [overflow-wrap:anywhere] sm:whitespace-nowrap">
                     {page.link.href
                       .replace(/^https?:\/\//, "")
                       .replace(/\/$/, "")
@@ -309,7 +309,7 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
                         <Fragment key={i}>
                           {i > 0 && (
                             <>
-                              /<wbr />
+                              /<span className="sm:hidden">{"\u200B"}</span>
                             </>
                           )}
                           {part}
