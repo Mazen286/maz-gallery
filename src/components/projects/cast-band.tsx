@@ -17,8 +17,8 @@ const OVERLAP = 0.07 // of --h, between neighbours
 const BACK = 0.9 // the ends' size, a step back
 const LOOM = 0.82 // a flying machine's width, in --h
 const STAND = 1.45 // a standing creature's height, in --h: bigger than the people, well behind them
-const STAND_BACK = 0.22 // how far up from the floor its feet stand, in --h (further back)
-const STAND_HEAD = 0.22 // where its head is across its width (drawn facing left): set over the group's middle
+const STAND_BACK = 0.4 // how far up from the floor its feet stand, in --h: far enough back that its face clears their heads
+const STAND_HEAD = 0.5 // where its head is across its width, unless the figure says (head): set over the group's middle
 
 export function CastBand({
   people,
@@ -44,7 +44,7 @@ export function CastBand({
   const loomH = machine ? (standing ? STAND : LOOM * (machine.height / machine.width)) : 0
   // its left edge, from the group's left. A flying machine: its centre over the right part of the group. A creature:
   // its head over the group's middle, its head and antlers rising over theirs, its body behind them
-  const loomLeft = standing ? gw / 2 - STAND_HEAD * loomW : gw / 2 + 0.28 * gw - loomW / 2
+  const loomLeft = standing ? gw / 2 - (machine?.head ?? STAND_HEAD) * loomW : gw / 2 + 0.28 * gw - loomW / 2
   // the whole picture's span in --h (a creature can reach past the people), sized to fit and centred on screen
   const lo = machine ? Math.min(0, loomLeft) : 0
   const hi = machine ? Math.max(gw, loomLeft + loomW) : gw

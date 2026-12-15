@@ -33,6 +33,8 @@ export type CastFigure = {
    * "flying": a machine seen from above, looming behind the group.
    */
   kind?: "standing" | "flying"
+  /** A standing creature: where its head is across its picture (0 left, 1 right), set over the group's middle */
+  head?: number
 }
 
 /** A silent looping clip of the thing itself, shown at the top of the page in place of the hero picture */
@@ -716,39 +718,40 @@ export const PROJECT_PAGES: ProjectPage[] = [
     cast: {
       people: [
         {
-          name: "Nestor",
-          line: "Carves the puzzle boards",
-          src: `${IMG}/runes-brewstorm/cast/nestor.webp`,
-          alt: "Nestor, a fox with round glasses, a blue cape and coat, and a bottle of yellow brew at his belt",
-          width: 485,
-          height: 1100,
+          name: "The apprentice",
+          line: "You, if you pick him",
+          src: `${IMG}/runes-brewstorm/cast/apprentice-boy-painted.webp`,
+          alt: "The apprentice as a boy, waving, with brown hair under a violet hood, a teal tunic, a satchel and a blue vial",
+          width: 635,
+          height: 892,
         },
         {
           name: "The apprentice",
           line: "You, if you pick her",
-          src: `${IMG}/runes-brewstorm/cast/apprentice-girl.webp`,
-          alt: "The apprentice as a girl, with long wavy brown hair, a violet hooded cape, a teal tunic, a brown belt and a blue vial",
-          width: 380,
-          height: 1100,
+          src: `${IMG}/runes-brewstorm/cast/apprentice-girl-painted.webp`,
+          alt: "The apprentice as a girl, waving, with long brown hair under a violet hood, a teal tunic, a satchel and a blue vial",
+          width: 565,
+          height: 844,
         },
         {
-          name: "The apprentice",
-          line: "You, if you pick him",
-          src: `${IMG}/runes-brewstorm/cast/apprentice-boy.webp`,
-          alt: "The apprentice as a boy, with short brown hair under a violet hood, a teal tunic, a satchel belt and a blue vial",
-          width: 386,
-          height: 1100,
+          name: "Nestor",
+          line: "Carves the puzzle boards",
+          src: `${IMG}/runes-brewstorm/cast/nestor-painted.webp`,
+          alt: "Nestor, a fox with round glasses in a blue cape and waistcoat, clapping, a bottle of yellow brew at his belt",
+          width: 594,
+          height: 1067,
         },
       ],
       machines: [
         {
           name: "Old Nettlecrown",
           line: "The Forest's boss",
-          src: `${IMG}/runes-brewstorm/cast/old-nettlecrown.webp`,
-          alt: "Old Nettlecrown, a great grey stag with flowering branches for antlers and moss across his back",
-          width: 702,
-          height: 1000,
+          src: `${IMG}/runes-brewstorm/cast/old-nettlecrown-painted.webp`,
+          alt: "Old Nettlecrown, a grey stag facing out, his wide antlers grown with leaves and white flowers and his back covered in moss",
+          width: 1173,
+          height: 1100,
           kind: "standing",
+          head: 0.5,
         },
       ],
     },
@@ -767,7 +770,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "~/figment-gaming/package.json (pixi.js)",
       "~/figment-gaming/public/images/guides/brewstorm/* (board, rescue, boss, map screenshots, no longer shown)",
       "Clip and moments (15 Dec 2026): filmed from origin/master on the dev harness (src/games/brewline/dev/, local saves only, no sign in) at 393x852 through a muted browser, the clip at 2x frame by frame on a paused clock, the moments at 3x. The game's own bot plays (the play hook's autoplay); the boss's health is topped up so the fight runs on; hints and new brew cards marked as seen. The clip is the stage and the board of level 25 (Old Nettlecrown), 9 s, its last 0.4 s blended into the frames before its first. Moments: level 225 (Saltjaw) and level 211 (Kofi's smokehouse rescue), contrast or brightness a few percent. Nila, Gus and Kofi are named in the game's own HUD",
-      "Cast (15 Dec 2026): cut out of the Brewstorm film model sheets (~/Downloads/Runes Art/brewstorm_characters_1120/review: AG_turn_v2, AB_turn, N_turn, S_turn, three-quarter views) by Apple Vision's foreground mask, not redrawn. \"Your apprentice\" with a girl or boy look is the game's own wording (ui/ApprenticePick.tsx); Nestor carves the boards (brewstormSeo.ts); Old Nettlecrown is the Forest's boss",
+      "Cast (15 Dec 2026): the game's own painted art, so the band matches the screens. The apprentices are the map avatars at full size (~/Downloads/Runes Art/brewline_map/cut/ps/avatar_girl.png and avatar_boy.png, shipped small as public/images/brewline/map/forest/avatar_*.webp), Nestor is the win screen's clap (public/images/brewline/win/nestor_clap.webp), Old Nettlecrown is his boss key art (~/Downloads/Runes Art/brewline_boss/review/nettlecrown_key_dark.png, the stage sprites' look) cut from its dark ground by Apple Vision. \"Your apprentice\" with a girl or boy look is the game's own wording (ui/ApprenticePick.tsx); Nestor carves the boards (brewstormSeo.ts); Old Nettlecrown is the Forest's boss",
     ],
   },
   {
