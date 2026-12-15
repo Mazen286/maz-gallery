@@ -64,7 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: LAST_MODIFIED["/projects"],
     changeFrequency: "monthly" as const,
     priority: 0.7,
-    images: [`${SITE_URL}${p.hero.src}`, ...p.shots.map((s) => `${SITE_URL}${s.src}`)],
+    images: [`${SITE_URL}${p.hero.src}`, ...[...(p.moments ?? []), ...p.shots].map((s) => `${SITE_URL}${s.src}`)],
   }))
 
   return [...staticPages, ...projectPages, ...blogPages, ...photoPages]

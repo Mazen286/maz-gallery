@@ -30,9 +30,33 @@ export type CastFigure = {
   /**
    * "standing" (the default): feet on the band's floor. Every standing figure's picture is cut to the same frame,
    * feet on the bottom edge and the crown of the head the same way down, so one height for all keeps them at one scale.
-   * "flying": a machine seen from above, held over the floor with its shadow under it.
+   * "flying": a machine seen from above, looming behind the group.
    */
   kind?: "standing" | "flying"
+}
+
+/** A silent looping clip of the thing itself, shown at the top of the page in place of the hero picture */
+export type Clip = {
+  mp4: string
+  webm: string
+  /** Its first frame: shown before it plays, and alone with reduced motion */
+  poster: string
+  /** A tiny copy of the poster, blurred behind the clip on wide screens */
+  backdrop: string
+  width: number
+  height: number
+  /** What the clip shows, for the poster's alt */
+  alt: string
+}
+
+/** A game's own colours for the band from the top of the page to the cast */
+export type Mood = {
+  /** The band's ground */
+  bg: string
+  /** The fact strip, a step lighter */
+  bg2: string
+  /** The game's accent (its brass, say), for lines and the lamp light behind the cast */
+  accent: string
 }
 
 export type ProjectPage = {
@@ -53,8 +77,14 @@ export type ProjectPage = {
   /** "bleed": text-free wide art that can sit full-bleed behind the title. "framed": logos, dashboards, screenshots */
   heroStyle?: "bleed" | "framed"
   shots: Shot[]
-  /** Optional "Meet the cast" band: the people, then (after them) a few machines */
+  /** Optional "Meet the cast" band: the people, grouped, and (behind them) a machine */
   cast?: { people: CastFigure[]; machines?: CastFigure[] }
+  /** Optional clip at the top (the hero picture stays for link cards and search) */
+  clip?: Clip
+  /** Optional band in the game's colours, from the top of the page to the cast */
+  mood?: Mood
+  /** Optional two big moments, shown in the band in place of the phone shots */
+  moments?: Shot[]
   link: { href: string; label: string }
   sameAs: string[]
   dateCreated?: string
@@ -807,26 +837,14 @@ export const PROJECT_PAGES: ProjectPage[] = [
       { label: "Built with", value: "Canvas and React", note: "Made by me, on Figment Gaming" },
     ],
     what: [
-      "Fly one of Yan's couriers up the Anchor's tether, sector by sector, and fell what waits at the top of each. Every sector is flown over its own painted place, from the freight line's rails to the quays and cranes of Tidewall Docks, and ends with its legend: a painted machine with a signature move, always warned before it lands.",
-      "It began as a short game on Pax's arcade cabinet in Runes and Reagents and grew into a game of its own. It opened in early access on 2 December 2026, so it changes often, and scores and progress may be cleared along the way. I made it myself, from the ships to the code.",
+      "Fly one of Yan's couriers up the Anchor's tether, sector by sector, over painted places from the freight line's rails to the cranes of Tidewall Docks. Each sector ends with its legend, a painted machine with a signature move, always warned before it lands.",
+      "It began on Pax's arcade cabinet in Runes and Reagents and opened in early access on 2 December 2026. I made it myself, from the ships to the code.",
     ],
     built: [
-      {
-        heading: "Two guns and Yan's reel",
-        body: "A courier carries two guns and swaps between them, and a machine that glows is weak to the gun in your hand. As each wave comes in, Yan calls on the radio with three picks, and every gun with an element is found on his reel during a climb. Lift your finger and the Snare catches ringed shots, and touch again to throw them back.",
-      },
-      {
-        heading: "Pilots and a crew on the radio",
-        body: "You fly as one of the Blackout's own, Pax, Nadia, Yan, Rui, Suki or Bez, each with a special to fire when it is charged. The crew talk you up the tether in voice lines: Nadia sends you off each sector, Pax calls each legend down, and whoever flies calls their own special.",
-      },
-      {
-        heading: "Nadia's yard",
-        body: "Between climbs, the salvage a climb brings down is spent at Nadia's yard: on ships, each with its own upgrade tracks and its own trick, and on drones, mods and paint. You can try a paint or a wake before you buy it, and nothing in the yard costs money.",
-      },
-      {
-        heading: "Today's climb and the boards",
-        body: "Today's climb sends every pilot the same waves in the same stock ship, with a board for today and one for all time. A free climb goes round again past the last sector, hotter every lap, for as long as you can stay up, and has a board of its own.",
-      },
+      { heading: "Two guns and Yan's reel", body: "Swap between two guns, and take one of Yan's three picks as each wave comes in." },
+      { heading: "Six pilots", body: "The Blackout's own, each with a special to fire when it charges." },
+      { heading: "Nadia's yard", body: "Salvage buys ships, drones, mods and paint. Nothing costs money." },
+      { heading: "The boards", body: "Today's climb sends everyone the same waves, with a board for the day and one for all time." },
     ],
     hero: {
       src: `${IMG}/descent/key-art.webp`,
@@ -836,37 +854,32 @@ export const PROJECT_PAGES: ProjectPage[] = [
       frame: "wide",
     },
     heroStyle: "bleed",
-    shots: [
+    shots: [],
+    clip: {
+      mp4: `${IMG}/descent/clip/climb-tidewall.mp4`,
+      webm: `${IMG}/descent/clip/climb-tidewall.webm`,
+      poster: `${IMG}/descent/clip/climb-tidewall-poster.webp`,
+      backdrop: `${IMG}/descent/clip/climb-tidewall-backdrop.webp`,
+      width: 720,
+      height: 1558,
+      alt: "A courier fires up the quays of Tidewall Docks at the Harbormaster, a brass machine with a ship's wheel in a ring of light, as arcs of shots come down",
+    },
+    mood: { bg: "#0b1520", bg2: "#101d2b", accent: "#e9b658" },
+    moments: [
       {
-        src: `${IMG}/descent/boss.webp`,
-        alt: "The Deadman, a brass machine with a red core, rides a line of armoured cars at the top of the freight line while a courier fires up the tracks from the bottom, under the brass deck with its gun, pilot and Ward buttons",
-        width: 640,
-        height: 1385,
+        src: `${IMG}/descent/moments/deadman.webp`,
+        alt: "The Deadman, a brass machine with a red core and four burning exhausts, rides his line of armored cars across the freight line while a courier's shots climb toward him",
+        width: 1170,
+        height: 1050,
         caption: "The Deadman, the freight line's legend",
-        frame: "phone",
+        frame: "wide",
       },
       {
-        src: `${IMG}/descent/flight.webp`,
-        alt: "A courier ship climbs over the quays, cranes and barges of Tidewall Docks as a wave of winged machines comes down the field",
-        width: 640,
-        height: 1385,
-        caption: "A wave over Tidewall Docks",
-        frame: "phone",
-      },
-      {
-        src: `${IMG}/descent/pick.webp`,
-        alt: "Yan's pick over the freight line: three cards, Overdrive, Special and Charge, one to choose as the wave comes in",
-        width: 640,
-        height: 1385,
-        caption: "Yan's pick on the radio",
-        frame: "phone",
-      },
-      {
-        src: `${IMG}/descent/yard.webp`,
-        alt: "Nadia's yard: the ships in a grid, from the Dart to the Bore, with their prices in salvage and tabs for drones, looks and extras",
-        width: 640,
-        height: 1385,
-        caption: "Nadia's yard, where salvage is spent",
+        src: `${IMG}/descent/moments/the-stack.webp`,
+        alt: "A courier at the bottom of the screen under a dense wave of brass machines and glowing shots over the stacked containers of the stack",
+        width: 780,
+        height: 1688,
+        caption: "A wave over the stack",
         frame: "phone",
       },
     ],
@@ -874,7 +887,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       people: [
         {
           name: "Nadia",
-          line: "Salvage runner. Runs the yard.",
+          line: "Salvage runner",
           src: `${IMG}/descent/cast/nadia.webp`,
           alt: "Nadia, a raven in a charcoal work jacket, a crowbar on her shoulder and a coil of cable across her chest",
           width: 441,
@@ -882,33 +895,33 @@ export const PROJECT_PAGES: ProjectPage[] = [
         },
         {
           name: "Pax",
-          line: "Arcade keeper. Calls each legend down.",
+          line: "Arcade keeper",
           src: `${IMG}/descent/cast/pax.webp`,
           alt: "Pax, with spiky blond hair and a purple bomber jacket, holding up an arcade token",
-          width: 294,
-          height: 900,
+          width: 359,
+          height: 1100,
         },
         {
           name: "Suki",
-          line: "Night trader. Her table opens at dusk.",
+          line: "Night trader",
           src: `${IMG}/descent/cast/suki.webp`,
           alt: "Suki, a gecko in a navy hooded cloak, holding up a lit paper lantern",
-          width: 452,
-          height: 900,
+          width: 553,
+          height: 1100,
         },
         {
           name: "Bez",
-          line: "Noodle cook. Feeds the whole block.",
+          line: "Noodle cook",
           src: `${IMG}/descent/cast/bez.webp`,
           alt: "Bez, a beaver in a navy chef's jacket and a cream apron, with a ladle and a bowl of noodle soup",
-          width: 498,
-          height: 900,
+          width: 608,
+          height: 1100,
         },
       ],
       machines: [
         {
           name: "The Deadman",
-          line: "The freight line's legend.",
+          line: "The freight line's legend",
           src: `${IMG}/descent/cast/the-deadman.webp`,
           alt: "The Deadman, a brass machine with a red core and four burning exhausts, seen from above",
           width: 420,
@@ -930,8 +943,8 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "~/figment-gaming/docs/runes/CANON.md 'Descent on its own' (painted places, voice lines, Yan's reel and three picks, guns found on the reel, no stewards or top of the Anchor named)",
       "~/figment-gaming/src/games/minigames/descent: ships.ts (the yard's ships, upgrade tracks, tricks), pilots.ts, reel.ts, leaderboard.ts, backdrop.ts, bay.ts, mods.ts, ClimbGame.tsx (canvas)",
       "~/figment-gaming/public/images/og/figment-minigames.jpg (key art: the game's own ships, machines and Tidewall Docks, the hub's link picture)",
-      "Screenshots: taken 14 Dec 2026 from origin/master on a 390x844 phone viewport (dev build, legend reached with the dev hooks)",
-      "Meet the cast (Maz's yes, 14 Dec 2026): names and trades from pilots.ts PILOTS; Nadia's yard from Hangar.tsx and this page's 'Nadia's yard'; 'calls each legend down' from story.ts PAX_BOSS_*; Suki's table at dusk and Bez feeding the block from runes/data/npcs.ts (night_trader, noodle_cook)",
+      "Meet the cast (Maz's yes, 14 Dec 2026): names and trades from pilots.ts PILOTS; the Deadman as the freight line's legend from figmentMinigamesSeo.ts",
+      "Clip and moments (Maz's yes, 14 Dec 2026): filmed from origin/master on the dev server (/dev/descent) at 390x844, 2x for the clip and 3x for the stills, frame by frame on a paused clock through a muted browser. Staged with the dev hooks: Nadia flying, Storm Lance and Spark Bolts at level 4, lives held at three, the legend's health and the score held still, the courier stepping out of the legend's lanes and off the hook's line as a pilot would, and enemy shots touching it cleared, so no hit lands on camera. The clip is 8.6 s of one fight, its last 0.4 s blended into the frames before its first so it loops. Light grade only (brightness and contrast a few percent). The Harbormaster is already named in figmentMinigamesSeo.ts",
       "Cast art, the shipped look: Pax, Suki and Bez from the cast library's fullbody.png, the paintings their Descent loops were animated from; Nadia from frame one of nadia_sheet_h1_raw.png (bird_audit/nadia_hands/descent), the hands look Descent ships as nadia_h1_sheet.webp since 8 Dec 2026; the Deadman from frame one of the art bucket's foes/the_deadman.webp",
     ],
   },

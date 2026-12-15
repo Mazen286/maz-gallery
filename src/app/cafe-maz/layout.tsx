@@ -27,10 +27,11 @@ const amiri = Amiri({
   preload: false,
 })
 
+// The variable font (it covers 400 to 600 and between): since 14 Dec 2026 Google serves one file for all three
+// weights, and a list of weights made three faces on one file, which the build's font loader cannot take
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   preload: false,
 })
 

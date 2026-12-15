@@ -3,67 +3,121 @@ import Image from "next/image"
 import type { CastFigure } from "@/lib/project-pages"
 import { SectionHead } from "@/components/shared/section-head"
 
-// "Meet the cast" on a project page: full-body cut-outs standing on one floor, heads rising out of the
-// plinth behind them, the name in the display face and one line under it. Every standing figure is drawn at
-// one height (their pictures share a frame: feet on the bottom edge, crowns the same way down), so they keep
-// one scale. The height comes from the stage's width (globals.css, .cast-stage), so the widest figure always
-// fits its column: two to a row on phones, four on tablets, everyone in one row from 1024 px.
-// The only motion is a small lift on hover, on devices that hover, and none with reduced motion.
+// "Meet the cast" on a project page: the people as one tight group, the way a game's cast art stands. They overlap a
+// little, the two at the ends a step back (a touch smaller, their feet a touch higher, a shade darker), the middle
+// ones in front; all on one floor shadow, in a pool of the game's lamp light. A machine, if there is one, looms
+// behind them and above, dimmed by distance. Names follow under the group, left to right as they stand.
+//
+// Every standing figure's picture shares one frame (feet on the bottom edge, the crown the same way down), so one
+// height keeps them at one scale. That height, --h, comes from the width the group has (container query units,
+// globals.css .cast-group), so the group always fits: everything is measured in --h. The only motion is a small
+// lift on hover, on devices that hover, and none with reduced motion.
 
-function Figure({ figure, machine, label }: { figure: CastFigure; machine?: boolean; label?: string }) {
-  const flying = figure.kind === "flying"
-  return (
-    <li className={`group flex flex-col items-center text-center ${machine ? "cast-machine" : ""}`}>
-      <div className="relative flex h-(--fig-h) w-full items-end justify-center">
-        {/* the plinth: continuous along the row, the heads rise out of it */}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[44%] border-y border-b-line border-t-brass/35 bg-paper-2" />
-        {label && (
-          <span className="label absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap text-brass-ink">{label}</span>
-        )}
-        {/* a shadow on the floor, under the feet or under the machine */}
-        <span
-          aria-hidden="true"
-          className={`absolute bottom-0 left-1/2 h-4 -translate-x-1/2 translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(22,23,27,0.28),rgba(22,23,27,0))] motion-safe:transition-[transform,opacity] motion-safe:duration-500 motion-safe:group-hover:scale-x-90 motion-safe:group-hover:opacity-70 ${flying ? "w-[42%]" : "w-[62%]"}`}
-        />
-        <Image
-          src={figure.src}
-          alt={figure.alt}
-          width={figure.width}
-          height={figure.height}
-          sizes={flying ? "220px" : "(min-width: 1024px) 200px, 150px"}
-          className={`relative ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-2 ${
-            flying ? "cast-flying h-auto" : "h-full w-auto max-w-none"
-          }`}
-        />
-      </div>
-      <h3 className="mt-6 font-display text-[22px] leading-tight text-ink sm:text-[24px]">{figure.name}</h3>
-      <p className="mx-auto mt-1.5 max-w-[15rem] px-2 text-[14px] text-balance leading-snug text-ink-2">{figure.line}</p>
-    </li>
-  )
-}
+const OVERLAP = 0.07 // of --h, between neighbours
+const BACK = 0.9 // the ends' size, a step back
+const LOOM = 0.82 // the machine's width, in --h
 
-export function CastBand({ people, machines = [] }: { people: CastFigure[]; machines?: CastFigure[] }) {
-  const standing = people.filter((p) => p.kind !== "flying")
-  // the widest standing figure, with a little air, sets how tall everyone may be drawn
-  const aspect = Math.max(0.3, ...standing.map((p) => p.width / p.height)) * 1.1
-  const style = {
-    "--a": aspect.toFixed(3),
-    "--m": Math.min(people.length, 4),
-    "--n": people.length + machines.length,
-  } as CSSProperties
+export function CastBand({
+  people,
+  machines = [],
+  tone = "light",
+  accent = "#b8975a",
+}: {
+  people: CastFigure[]
+  machines?: CastFigure[]
+  tone?: "light" | "dark"
+  accent?: string
+}) {
+  const dark = tone === "dark"
+  const n = people.length
+  const back = (i: number) => n >= 3 && (i === 0 || i === n - 1)
+  const widths = people.map((p, i) => (p.width / p.height) * (back(i) ? BACK : 1))
+  // the group's width in --h
+  const gw = widths.reduce((a, b) => a + b, 0) - OVERLAP * (n - 1)
+  const machine = machines.find((m) => m.kind === "flying") ?? machines[0]
+  const loomH = machine ? LOOM * (machine.height / machine.width) : 0
+  // the machine's left edge, from the group's left: its centre over the right part of the group, inside its width
+  const loomLeft = gw / 2 + 0.28 * gw - LOOM / 2
+  // room above the heads for the half of the machine that shows over them
+  const top = machine ? loomH * 0.5 : 0.04
+  const style = { "--gw": gw.toFixed(3), "--top": top.toFixed(3) } as CSSProperties
+  const named = [...people, ...(machine ? [machine] : [])]
 
   return (
-    <section aria-labelledby="cast-title" className="mx-auto max-w-[1312px] px-5 pt-16 sm:px-8 sm:pt-24 lg:px-12">
-      <SectionHead title="Meet the cast" />
+    <section aria-labelledby="cast-title" className="mx-auto max-w-[1312px] overflow-x-clip px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+      <SectionHead title="Meet the cast" tone={tone} />
       <h2 id="cast-title" className="sr-only">
         Meet the cast
       </h2>
-      <ul className="cast-stage mt-10 gap-y-12" style={style}>
-        {people.map((p) => (
-          <Figure key={p.name} figure={p} />
-        ))}
-        {machines.map((m, i) => (
-          <Figure key={m.name} figure={m} machine label={i === 0 ? "The machines" : undefined} />
+      <div className="cast-wrap mt-10 sm:mt-12">
+        <div className="cast-group relative mx-auto" style={style} data-cast-group>
+          {/* the lamp light they stand in, and the one shadow under them all */}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-[calc(var(--h)*-0.06)] left-1/2 h-[calc(var(--h)*0.95)] w-[calc(var(--h)*var(--gw)*1.25)] -translate-x-1/2 rounded-[50%]"
+            style={{ background: `radial-gradient(closest-side, color-mix(in srgb, ${accent} ${dark ? 30 : 22}%, transparent), transparent)` }}
+          />
+          <span
+            aria-hidden="true"
+            className="absolute bottom-[calc(var(--h)*-0.035)] left-1/2 h-[calc(var(--h)*0.09)] w-[calc(var(--h)*var(--gw)*1.02)] -translate-x-1/2 rounded-[50%]"
+            style={{ background: `radial-gradient(closest-side, rgba(0,0,0,${dark ? 0.6 : 0.3}), rgba(0,0,0,0))` }}
+          />
+          {machine && (
+            <Image
+              src={machine.src}
+              alt={machine.alt}
+              width={machine.width}
+              height={machine.height}
+              sizes="400px"
+              data-cast-figure="machine"
+              className="absolute top-0 h-auto max-w-none"
+              style={{
+                width: `calc(var(--h) * ${LOOM})`,
+                left: `calc(50% - var(--h) * var(--gw) / 2 + var(--h) * ${loomLeft.toFixed(3)})`,
+                filter: `brightness(${dark ? 0.72 : 0.85}) saturate(0.9) drop-shadow(0 0 calc(var(--h) * 0.08) rgba(255, 70, 40, 0.28))`,
+              }}
+            />
+          )}
+          <ul className="relative flex items-end justify-center" style={{ paddingTop: "calc(var(--h) * var(--top))" }}>
+            {people.map((p, i) => (
+              <li
+                key={p.name}
+                className="group relative"
+                style={{
+                  marginLeft: i ? `calc(var(--h) * -${OVERLAP})` : undefined,
+                  zIndex: back(i) ? 1 : 2,
+                  marginBottom: back(i) ? "calc(var(--h) * 0.035)" : undefined,
+                }}
+              >
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  width={p.width}
+                  height={p.height}
+                  sizes="(min-width: 1024px) 280px, 40vw"
+                  data-cast-figure="person"
+                  className="block w-auto max-w-none ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-2"
+                  style={{
+                    height: `calc(var(--h) * ${back(i) ? BACK : 1})`,
+                    filter: back(i) ? `brightness(${dark ? 0.9 : 0.96})` : undefined,
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-10 gap-y-5 sm:mt-12 sm:gap-x-12" data-cast-names>
+        {named.map((p) => (
+          <li key={p.name} className="text-center">
+            <p
+              className={`font-display text-[22px] leading-tight sm:text-[24px] ${dark ? "text-ivory" : "text-ink"}`}
+              style={p === machine ? { color: accent } : undefined}
+            >
+              {p.name}
+            </p>
+            <p className={`label mt-1.5 ${dark ? "text-mist" : "text-ink-3"}`}>{p.line}</p>
+          </li>
         ))}
       </ul>
     </section>

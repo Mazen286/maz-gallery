@@ -10,6 +10,8 @@ import { SectionHead } from "@/components/shared/section-head"
 import { FadeIn } from "@/components/shared/fade-in"
 import { ProjectCard } from "@/components/projects/project-card"
 import { CastBand } from "@/components/projects/cast-band"
+import { ClipHero } from "@/components/projects/clip-hero"
+import { Moments } from "@/components/projects/moments"
 
 // One page per project in the wing, prerendered. Figment Forever keeps its own
 // hand-built page (its static folder wins over this route).
@@ -113,6 +115,9 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
   const external = page.link.href.startsWith("http")
   const phones = page.shots.filter((s) => s.frame === "phone")
   const wides = page.shots.filter((s) => s.frame !== "phone")
+  // a game's own colours, from the top of the page to the cast (the rest stays the museum's paper)
+  const mood = page.mood
+  const dark = !!mood
 
   const breadcrumb = {
     "@context": "https://schema.org",
@@ -170,7 +175,11 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
 
       {/* Hero: key art full-bleed for the games, framed for logos and dashboards */}
-      {bleed ? (
+      {page.clip ? (
+        <ClipHero clip={page.clip} mood={mood}>
+          {titleBlock}
+        </ClipHero>
+      ) : bleed ? (
         <section className="relative flex min-h-[min(86svh,820px)] items-end overflow-hidden bg-wall">
           <Image
             src={page.hero.src}
@@ -204,7 +213,7 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
       )}
 
       {/* Four facts */}
-      <section aria-label="At a glance" className="border-y border-wall-line bg-wall-2 text-ivory">
+      <section aria-label="At a glance" className="border-y border-wall-line bg-wall-2 text-ivory" style={mood ? { background: mood.bg2 } : undefined}>
         <dl className="mx-auto grid max-w-[1312px] grid-cols-2 lg:grid-cols-4">
           {page.facts.map((f, i) => (
             <div
@@ -226,15 +235,18 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
       </section>
 
       <div className="bg-paper text-ink">
+        {mood ? (
+          // the band in the game's colours: what it is, two moments, the cast
+          <div className="pb-24 text-ivory sm:pb-32" style={{ background: mood.bg }}>
         {/* What it is */}
         <section className="mx-auto max-w-[1312px] px-5 pb-8 pt-20 sm:px-8 sm:pt-28 lg:px-12">
           <div className={`grid gap-14 ${phones.length ? "lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-20" : ""}`}>
             <div className={phones.length ? "" : "max-w-3xl"}>
-              <SectionHead title="What it is" />
+              <SectionHead title="What it is" tone={dark ? "dark" : "light"} />
               <h2 className="sr-only">What it is</h2>
-              <div className="mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-2">
+              <div className={`mt-8 space-y-5 text-[17px] leading-[1.75] ${dark ? "text-mist" : "text-ink-2"}`}>
                 {page.what.map((p, i) => (
-                  <p key={i} className={i === 0 ? "font-display text-[21px] leading-[1.6] text-ink sm:text-[23px]" : ""}>
+                  <p key={i} className={i === 0 ? `font-display text-[21px] leading-[1.6] sm:text-[23px] ${dark ? "text-ivory" : "text-ink"}` : ""}>
                     <Copy text={p} />
                   </p>
                 ))}
@@ -252,8 +264,41 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
           </div>
         </section>
 
-        {/* Meet the cast, on the pages that have one */}
-        {page.cast && <CastBand people={page.cast.people} machines={page.cast.machines} />}
+            {page.moments && page.moments.length > 0 && <Moments shots={page.moments} accent={mood.accent} />}
+            {page.cast && <CastBand people={page.cast.people} machines={page.cast.machines} tone="dark" accent={mood.accent} />}
+          </div>
+        ) : (
+          <>
+        {/* What it is */}
+        <section className="mx-auto max-w-[1312px] px-5 pb-8 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+          <div className={`grid gap-14 ${phones.length ? "lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-20" : ""}`}>
+            <div className={phones.length ? "" : "max-w-3xl"}>
+              <SectionHead title="What it is" tone={dark ? "dark" : "light"} />
+              <h2 className="sr-only">What it is</h2>
+              <div className={`mt-8 space-y-5 text-[17px] leading-[1.75] ${dark ? "text-mist" : "text-ink-2"}`}>
+                {page.what.map((p, i) => (
+                  <p key={i} className={i === 0 ? `font-display text-[21px] leading-[1.6] sm:text-[23px] ${dark ? "text-ivory" : "text-ink"}` : ""}>
+                    <Copy text={p} />
+                  </p>
+                ))}
+              </div>
+            </div>
+            {phones.length > 0 && (
+              <div className="grid grid-cols-2 items-start gap-5 sm:gap-8">
+                {phones.slice(0, 2).map((s, i) => (
+                  <div key={s.src} className={i === 1 ? "mt-10" : ""}>
+                    <ShotFigure shot={s} sizes="(min-width: 1024px) 270px, 44vw" />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+            {/* Meet the cast, on the pages that have one */}
+            {page.cast && <CastBand people={page.cast.people} machines={page.cast.machines} />}
+          </>
+        )}
 
         {/* How it was built */}
         <section className="mx-auto max-w-[1312px] px-5 pb-8 pt-16 sm:px-8 sm:pt-24 lg:px-12">
