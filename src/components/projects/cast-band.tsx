@@ -5,7 +5,7 @@ import { SectionHead } from "@/components/shared/section-head"
 
 // "Meet the cast" on a project page: the people as one tight group, the way a game's cast art stands. They overlap a
 // little, the two at the ends a step back (a touch smaller, their feet a touch higher, a shade darker), the middle
-// ones in front; all on one floor shadow, in a pool of the game's lamp light. A machine, if there is one, looms
+// ones in front (a figure can opt out: two looks of one hero stand in front together); all on one floor shadow, in a pool of the game's lamp light. A machine, if there is one, looms
 // behind them and above, dimmed by distance. Names follow under the group, left to right as they stand.
 //
 // Every standing figure's picture shares one frame (feet on the bottom edge, the crown the same way down), so one
@@ -33,7 +33,7 @@ export function CastBand({
 }) {
   const dark = tone === "dark"
   const n = people.length
-  const back = (i: number) => n >= 3 && (i === 0 || i === n - 1)
+  const back = (i: number) => people[i].back ?? (n >= 3 && (i === 0 || i === n - 1))
   const widths = people.map((p, i) => (p.width / p.height) * (back(i) ? BACK : 1))
   // the group's width in --h
   const gw = widths.reduce((a, b) => a + b, 0) - OVERLAP * (n - 1)
@@ -52,7 +52,8 @@ export function CastBand({
   // room above the heads for what shows of it over them
   const top = machine ? (standing ? Math.max(0.04, STAND + STAND_BACK - 1 + 0.02) : loomH * 0.5) : 0.04
   const style = { "--gw": (hi - lo).toFixed(3), "--top": top.toFixed(3), transform: shift ? `translateX(calc(var(--h) * ${(-shift).toFixed(3)}))` : undefined } as CSSProperties
-  const named = [...people, ...(machine ? [machine] : [])]
+  // one name for the two looks of one hero (sameName), then the machine
+  const named = [...people.filter((p) => !p.sameName), ...(machine ? [machine] : [])]
 
   return (
     <section aria-labelledby="cast-title" className="mx-auto max-w-[1312px] overflow-x-clip px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
@@ -121,11 +122,12 @@ export function CastBand({
           </ul>
         </div>
       </div>
-      <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-10 gap-y-5 sm:mt-12 sm:gap-x-12" data-cast-names>
-        {named.map((p) => (
-          <li key={p.src} className="text-center">
+      {/* phones: two names a row (an odd last one centred across both), so the list stays short; wider: one row */}
+      <ul className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-6 sm:mt-12 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-12 sm:gap-y-5" data-cast-names>
+        {named.map((p, i) => (
+          <li key={p.src} className={`text-center ${i === named.length - 1 && named.length % 2 ? "col-span-2" : ""}`}>
             <p
-              className={`font-display text-[22px] leading-tight sm:text-[24px] ${dark ? "text-ivory" : "text-ink"}`}
+              className={`font-display text-[20px] leading-tight sm:text-[24px] ${dark ? "text-ivory" : "text-ink"}`}
               style={p === machine ? { color: accent } : undefined}
             >
               {p.name}

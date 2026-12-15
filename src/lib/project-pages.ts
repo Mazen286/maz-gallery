@@ -35,6 +35,10 @@ export type CastFigure = {
   kind?: "standing" | "flying"
   /** A standing creature: where its head is across its picture (0 left, 1 right), set over the group's middle */
   head?: number
+  /** A person: false keeps them in front at full size even at an end of the group (two looks of one hero, side by side) */
+  back?: boolean
+  /** A person who shares the figure before them's name (the other look of one hero): no name of their own */
+  sameName?: boolean
 }
 
 /** A silent looping clip of the thing itself, shown at the top of the page in place of the hero picture */
@@ -767,15 +771,17 @@ export const PROJECT_PAGES: ProjectPage[] = [
       people: [
         {
           name: "The apprentice",
-          line: "You, if you pick him",
+          line: "You, as him or her",
           src: `${IMG}/runes-brewstorm/cast/apprentice-boy-painted.webp`,
           alt: "The apprentice as a boy, waving, with brown hair under a violet hood, a teal tunic, a satchel and a blue vial",
           width: 635,
           height: 892,
+          back: false,
         },
         {
           name: "The apprentice",
-          line: "You, if you pick her",
+          line: "You, as him or her",
+          sameName: true,
           src: `${IMG}/runes-brewstorm/cast/apprentice-girl-painted.webp`,
           alt: "The apprentice as a girl, waving, with long brown hair under a violet hood, a teal tunic, a satchel and a blue vial",
           width: 565,
