@@ -47,7 +47,7 @@ export function ClipHero({ clip, mood, head, rest }: { clip: Clip; mood?: Mood; 
           aria-hidden="true"
           className="absolute inset-0 md:hidden"
           style={{
-            background: `linear-gradient(to bottom, color-mix(in srgb, ${bg} 70%, transparent) 0, transparent 5rem, transparent calc(100vw / var(--clip-r) * var(--clip-clear) - 3rem), color-mix(in srgb, ${bg} 82%, transparent) calc(100vw / var(--clip-r) * var(--clip-clear) + 1.5rem), ${bg} calc(100vw / var(--clip-r) * var(--clip-clear) + 9rem))`,
+            background: `linear-gradient(to bottom, color-mix(in srgb, ${bg} 70%, transparent) 0, transparent 5rem, transparent calc(100vw / var(--clip-r) * var(--clip-clear) - 2rem), color-mix(in srgb, ${bg} 82%, transparent) calc(100vw / var(--clip-r) * var(--clip-clear) + 1.5rem), ${bg} calc(100vw / var(--clip-r) * var(--clip-clear) + 9rem))`,
           }}
         />
         <div className="relative z-10 [grid-area:head]">{head}</div>
