@@ -47,6 +47,9 @@ export type Clip = {
   height: number
   /** What the clip shows, for the poster's alt */
   alt: string
+  /** On phones the clip fills the screen behind the title: the share of its height, from the top, that the action
+   * (boss and player) keeps clear of text. The title starts below it */
+  clear: number
 }
 
 /** A game's own colours for the band from the top of the page to the cast */
@@ -856,13 +859,14 @@ export const PROJECT_PAGES: ProjectPage[] = [
     heroStyle: "bleed",
     shots: [],
     clip: {
-      mp4: `${IMG}/descent/clip/climb-tidewall.mp4`,
-      webm: `${IMG}/descent/clip/climb-tidewall.webm`,
-      poster: `${IMG}/descent/clip/climb-tidewall-poster.webp`,
-      backdrop: `${IMG}/descent/clip/climb-tidewall-backdrop.webp`,
+      mp4: `${IMG}/descent/clip/harbormaster-close.mp4`,
+      webm: `${IMG}/descent/clip/harbormaster-close.webm`,
+      poster: `${IMG}/descent/clip/harbormaster-close-poster.webp`,
+      backdrop: `${IMG}/descent/clip/harbormaster-close-backdrop.webp`,
       width: 720,
       height: 1558,
-      alt: "A courier fires up the quays of Tidewall Docks at the Harbormaster, a brass machine with a ship's wheel in a ring of light, as arcs of shots come down",
+      alt: "Close on a fight in Tidewall Docks: a courier flies just under the Harbormaster, a brass machine with a ship's wheel in a ring of light, and pours shots into it as arcs of its shots come down",
+      clear: 0.57,
     },
     mood: { bg: "#0b1520", bg2: "#101d2b", accent: "#e9b658" },
     moments: [
@@ -944,7 +948,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "~/figment-gaming/src/games/minigames/descent: ships.ts (the yard's ships, upgrade tracks, tricks), pilots.ts, reel.ts, leaderboard.ts, backdrop.ts, bay.ts, mods.ts, ClimbGame.tsx (canvas)",
       "~/figment-gaming/public/images/og/figment-minigames.jpg (key art: the game's own ships, machines and Tidewall Docks, the hub's link picture)",
       "Meet the cast (Maz's yes, 14 Dec 2026): names and trades from pilots.ts PILOTS; the Deadman as the freight line's legend from figmentMinigamesSeo.ts",
-      "Clip and moments (Maz's yes, 14 Dec 2026): filmed from origin/master on the dev server (/dev/descent) at 390x844, 2x for the clip and 3x for the stills, frame by frame on a paused clock through a muted browser. Staged with the dev hooks: Nadia flying, Storm Lance and Spark Bolts at level 4, lives held at three, the legend's health and the score held still, the courier stepping out of the legend's lanes and off the hook's line as a pilot would, and enemy shots touching it cleared, so no hit lands on camera. The clip is 8.6 s of one fight, its last 0.4 s blended into the frames before its first so it loops. Light grade only (brightness and contrast a few percent). The Harbormaster is already named in figmentMinigamesSeo.ts",
+      "Clip and moments (Maz's yes, 14 Dec 2026): filmed from origin/master on the dev server (/dev/descent) at 390x844, 2x for the clip and 3x for the stills, frame by frame on a paused clock through a muted browser. Staged with the dev hooks: Nadia flying, Storm Lance and Spark Bolts at level 4, lives held at three, the legend's health and the score held still, the courier stepping out of the legend's lanes and off the hook's line as a pilot would, and enemy shots touching it cleared, so no hit lands on camera. The clip (Maz, 15 Dec 2026: closer, the ship shooting the boss) was filmed at 3x with the game's HTML HUD hidden, the Harbormaster set to follow the craft (the skin's own hunt move) and the courier held on one 9.7 s path just under it (two of its bobs, so both ends match); its hook held back and any lane or container about to land on the courier taken away. It is cropped close (277 by 600 of the 390 by 844 screen, panning with the pair) and runs 9.7 s, its last 0.4 s blended into the frames before its first so it loops. Light grade only (brightness and contrast a few percent). The Harbormaster is already named in figmentMinigamesSeo.ts",
       "Cast art, the shipped look: Pax, Suki and Bez from the cast library's fullbody.png, the paintings their Descent loops were animated from; Nadia from frame one of nadia_sheet_h1_raw.png (bird_audit/nadia_hands/descent), the hands look Descent ships as nadia_h1_sheet.webp since 8 Dec 2026; the Deadman from frame one of the art bucket's foes/the_deadman.webp",
     ],
   },
