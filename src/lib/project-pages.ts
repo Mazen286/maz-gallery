@@ -631,7 +631,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
     ],
     what: [
       "You play an apprentice alchemist: mix elements into new reagents, work out recipes, fight what lives on the road and recruit companions. It is free and runs in the browser.",
-      "It begins in Areena, a world of magic and dragons, and crosses the Rift to Verdigris and Aurum. I made it myself, from the story to the code.",
+      "It begins in Areena, a world of magic and dragons, and crosses the Rift to Verdigris and Aurum. I made it myself, from the design to the code.",
     ],
     built: [
       { heading: "Recipes you work out", body: "Every new mix at the bench goes into your Discoveries, and quests give clues when you are stuck." },
@@ -707,7 +707,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
           name: "Wren",
           line: "Never in the same place twice",
           src: `${IMG}/runes-and-reagents/cast/wren.webp`,
-          alt: "Wren, a ranger in a green hood and cloak, drawing a longbow",
+          alt: "Wren, a ranger in a green hood and cloak, an arrow on her longbow",
           width: 785,
           height: 1100,
         },
