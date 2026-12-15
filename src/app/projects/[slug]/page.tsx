@@ -29,8 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const page = PROJECT_PAGES.find((p) => p.slug === slug)
   const project = projectBySlug(slug)
   if (!page || !project) return {}
-  const title = `${page.title}, ${project.subtitle.toLowerCase()} by ${AUTHOR_NAME}`
-  const card = { url: `/projects/${slug}/card`, width: 1200, height: 630, alt: `${page.title}: ${project.subtitle}` }
+  // Lower case, but a short form like RPG keeps its capitals
+  const kind = project.subtitle.split(" ").map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(" ")
+  const title = `${page.title}, ${kind} by ${AUTHOR_NAME}`
+  const card = { url: `/og/cards/${slug}.jpg`, width: 1200, height: 630, alt: `${page.title}: ${project.subtitle}` }
   return {
     title,
     description: page.summary,

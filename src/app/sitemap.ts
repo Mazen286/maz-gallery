@@ -8,21 +8,30 @@ import { PROJECT_PAGES } from "@/lib/project-pages"
 // Bump a route's date when its content meaningfully changes. The Daily
 // Postcard changes every day by definition, so it always reports today.
 const LAST_MODIFIED = {
-  "/": "2026-09-14",
-  "/about": "2026-09-14",
-  "/projects": "2026-11-26",
-  "/gallery": "2026-09-14",
-  "/blog": "2026-09-14",
+  "/": "2026-12-02",
+  "/about": "2026-12-01",
+  "/projects": "2026-12-15",
+  "/gallery": "2026-12-14",
+  "/blog": "2026-12-01",
   "/booking": "2026-09-14",
   "/annex": "2026-09-14",
 } as const
+
+// A project page's own last real change; any page not listed last changed on 26 Nov
+const PROJECT_UPDATED: Record<string, string> = {
+  descent: "2026-12-15",
+  "runes-and-reagents": "2026-12-15",
+  "runes-brewstorm": "2026-12-15",
+  "ink-and-knuckles-2": "2026-12-15",
+  "figment-gaming": "2026-12-15",
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: LAST_MODIFIED["/"], changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_URL}/about`, lastModified: LAST_MODIFIED["/about"], changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/projects`, lastModified: LAST_MODIFIED["/projects"], changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/projects/figment-forever`, lastModified: LAST_MODIFIED["/projects"], changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/projects/figment-forever`, lastModified: "2026-11-26", changeFrequency: "monthly", priority: 0.7 },
     {
       url: `${SITE_URL}/gallery`,
       lastModified: LAST_MODIFIED["/gallery"],
@@ -61,7 +70,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectPages: MetadataRoute.Sitemap = PROJECT_PAGES.map((p) => ({
     url: `${SITE_URL}/projects/${p.slug}`,
-    lastModified: LAST_MODIFIED["/projects"],
+    lastModified: PROJECT_UPDATED[p.slug] ?? "2026-11-26",
     changeFrequency: "monthly" as const,
     priority: 0.7,
     images: [`${SITE_URL}${p.hero.src}`, ...[...(p.moments ?? []), ...p.shots].map((s) => `${SITE_URL}${s.src}`)],

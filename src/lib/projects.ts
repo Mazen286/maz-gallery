@@ -133,7 +133,7 @@ export const ALL_PROJECTS: {
     line: "Combine elements into thousands of discoveries and cross into new worlds.",
     title: "Runes & Reagents",
     room: "games",
-    subtitle: "Adventure Game",
+    subtitle: "Alchemy Crafting RPG",
     description:
       "Combine elements into thousands of discoveries, recruit a party of companions, battle legendary bosses and cross into new worlds. Free to play in the browser.",
     url: "https://figmentgaming.com/runes",

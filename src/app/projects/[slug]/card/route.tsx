@@ -6,6 +6,9 @@ import { OG_BASE, ogFont } from "@/lib/og"
 // One link preview card per project, prerendered at build like the Daily
 // Postcard's cards: the Worker never renders it (Workers Free has a 10 ms
 // CPU limit, and satori at request time hits it).
+// Pages share public/og/cards/<slug>.jpg, this card saved as a JPEG (a tenth
+// of the PNG's size, so chat apps show it): after a title or art change, save
+// each card from `next dev` and convert it (sips -s format jpeg -s formatOptions 82).
 export const dynamic = "force-static"
 export const dynamicParams = false
 
