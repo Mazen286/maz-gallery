@@ -459,7 +459,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
     ],
     what: [
       "Figment Gaming is two things under one roof: original games made for the browser, and free companion tools for card and tabletop games people already play. It began as a cube drafting tool and kept growing, one game at a time.",
-      "Its own games include Runes and Reagents, Runes: Brewstorm, Ink & Knuckles 2 and CubeCraft. I made every one of them, and I run the site.",
+      "Its own games include Runes and Reagents, Runes: Brewstorm, Ink & Knuckles 2, Descent and CubeCraft. I made every one of them, and I run the site.",
     ],
     built: [
       {
@@ -511,7 +511,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
     ],
     link: { href: "https://figmentgaming.com", label: "Play now" },
     sameAs: ["https://figmentgaming.com", "https://figmentanalytics.com/portfolio/figment-gaming"],
-    related: ["runes-brewstorm", "ink-and-knuckles-2", "runes-and-reagents"],
+    related: ["descent", "runes-brewstorm", "ink-and-knuckles-2"],
     placeholders: [],
     sources: [
       "Maz's answers, 26 Nov 2026 (his part in the work, in his own words; no other names on the gallery)",
@@ -773,6 +773,100 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "~/figment-gaming/public/images/guides/*ink-and-knuckles-2* (screenshots)",
     ],
   },
+  {
+    slug: "descent",
+    title: "Descent",
+    summary:
+      "Descent is a free vertical shooter for the browser from Figment Gaming: fly a courier up the Anchor's tether, sector by sector, now in early access.",
+    cardLine: "A free vertical shooter in the browser, flown up the Anchor's tether sector by sector.",
+    schemaType: "VideoGame",
+    genre: "Vertical shooter",
+    facts: [
+      { label: "Genre", value: "Vertical shooter", note: "A legend at the top of every sector" },
+      { label: "Where", value: "In the browser", note: "Free, no account, no download" },
+      { label: "Status", value: "Early access", note: "Open since 2 December 2026" },
+      { label: "Built with", value: "Canvas and React", note: "Made by me, on Figment Gaming" },
+    ],
+    what: [
+      "Fly one of Yan's couriers up the Anchor's tether, sector by sector, and fell what waits at the top of each. Every sector is flown over its own painted place, from the freight line's rails to the quays and cranes of Tidewall Docks, and ends with its legend: a painted machine with a signature move, always warned before it lands.",
+      "It began as a short game on Pax's arcade cabinet in Runes and Reagents and grew into a game of its own. It opened in early access on 2 December 2026, so it changes often, and scores and progress may be cleared along the way. I made it myself, from the ships to the code.",
+    ],
+    built: [
+      {
+        heading: "Two guns and Yan's reel",
+        body: "A courier carries two guns and swaps between them, and a machine that glows is weak to the gun in your hand. As each wave comes in, Yan calls on the radio with three picks, and every gun with an element is found on his reel during a climb. Lift your finger and the Snare catches ringed shots, and touch again to throw them back.",
+      },
+      {
+        heading: "Pilots and a crew on the radio",
+        body: "You fly as one of the Blackout's own, Pax, Nadia, Yan, Rui, Suki or Bez, each with a special to fire when it is charged. The crew talk you up the tether in voice lines: Nadia sends you off each sector, Pax calls each legend down, and whoever flies calls their own special.",
+      },
+      {
+        heading: "Nadia's yard",
+        body: "Between climbs, the salvage a climb brings down is spent at Nadia's yard: on ships, each with its own upgrade tracks and its own trick, and on drones, mods and paint. You can try a paint or a wake before you buy it, and nothing in the yard costs money.",
+      },
+      {
+        heading: "Today's climb and the boards",
+        body: "Today's climb sends every pilot the same waves in the same stock ship, with a board for today and one for all time. A free climb goes round again past the last sector, hotter every lap, for as long as you can stay up, and has a board of its own.",
+      },
+    ],
+    hero: {
+      src: `${IMG}/descent/key-art.webp`,
+      alt: "Three of Yan's courier ships fire along a quay at Tidewall Docks toward a great brass machine in a ring of dishes, with cargo barges, cranes and drones around them",
+      width: 1200,
+      height: 630,
+      frame: "wide",
+    },
+    heroStyle: "bleed",
+    shots: [
+      {
+        src: `${IMG}/descent/boss.webp`,
+        alt: "The Deadman, a brass machine with a red core, rides a line of armoured cars at the top of the freight line while a courier fires up the tracks from the bottom, under the brass deck with its gun, pilot and Ward buttons",
+        width: 640,
+        height: 1385,
+        caption: "The Deadman, the freight line's legend",
+        frame: "phone",
+      },
+      {
+        src: `${IMG}/descent/flight.webp`,
+        alt: "A courier ship climbs over the quays, cranes and barges of Tidewall Docks as a wave of winged machines comes down the field",
+        width: 640,
+        height: 1385,
+        caption: "A wave over Tidewall Docks",
+        frame: "phone",
+      },
+      {
+        src: `${IMG}/descent/pick.webp`,
+        alt: "Yan's pick over the freight line: three cards, Overdrive, Special and Charge, one to choose as the wave comes in",
+        width: 640,
+        height: 1385,
+        caption: "Yan's pick on the radio",
+        frame: "phone",
+      },
+      {
+        src: `${IMG}/descent/yard.webp`,
+        alt: "Nadia's yard: the ships in a grid, from the Dart to the Bore, with their prices in salvage and tabs for drones, looks and extras",
+        width: 640,
+        height: 1385,
+        caption: "Nadia's yard, where salvage is spent",
+        frame: "phone",
+      },
+    ],
+    link: { href: "https://figmentgaming.com/minigames/descent", label: "Play it" },
+    sameAs: ["https://figmentgaming.com/minigames/descent"],
+    related: ["runes-brewstorm", "ink-and-knuckles-2", "figment-gaming"],
+    placeholders: [],
+    sources: [
+      "Maz's yes, 14 Dec 2026 (a card and a page like Ink & Knuckles 2, marked early access)",
+      "Maz's answers, 26 Nov 2026 (his part in the work, in his own words; no other names on the gallery)",
+      "~/figment-gaming/src/games/minigames/descent/title.ts (title, route, CLIMB_LINE)",
+      "~/figment-gaming/src/config/figmentMinigames.ts (early access since 2 Dec 2026, scores and progress cleared)",
+      "~/figment-gaming/src/config/figmentMinigamesSeo.ts and descentLaunchSeo.ts (vertical shooter, no account, legends warned, the Snare, boards, cabinet origin)",
+      "~/figment-gaming/docs/runes/CANON.md 'Descent on its own' (painted places, voice lines, Yan's reel and three picks, guns found on the reel, no stewards or top of the Anchor named)",
+      "~/figment-gaming/src/games/minigames/descent: ships.ts (the yard's ships, upgrade tracks, tricks), pilots.ts, reel.ts, leaderboard.ts, backdrop.ts, bay.ts, mods.ts, ClimbGame.tsx (canvas)",
+      "~/figment-gaming/public/images/og/figment-minigames.jpg (key art: the game's own ships, machines and Tidewall Docks, the hub's link picture)",
+      "Screenshots: taken 14 Dec 2026 from origin/master on a 390x844 phone viewport (dev build, legend reached with the dev hooks)",
+    ],
+  },
 ]
 
 /** Every project in ALL_PROJECTS, by title, to the slug of its page */
@@ -788,4 +882,5 @@ export const PROJECT_SLUGS: Record<string, string> = {
   "Runes & Reagents": "runes-and-reagents",
   "Runes: Brewstorm": "runes-brewstorm",
   "Ink & Knuckles 2": "ink-and-knuckles-2",
+  Descent: "descent",
 }

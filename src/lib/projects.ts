@@ -170,6 +170,20 @@ export const ALL_PROJECTS: {
     tags: ["Game Design", "Canvas", "React"],
     accent: "#e5b62a",
   },
+  {
+    slug: "descent",
+    line: "A free vertical shooter in the browser, flown up the Anchor's tether sector by sector.",
+    title: "Descent",
+    room: "games",
+    subtitle: "Vertical Shooter",
+    description:
+      "A free vertical shooter in the browser. Fly one of Yan's couriers up the Anchor's tether, sector by sector, and fell what waits at the top of each. In early access.",
+    url: "https://figmentgaming.com/minigames/descent",
+    image: "/images/projects/descent-card.webp",
+    cta: "Play It",
+    tags: ["Early Access", "Game Design", "Canvas", "React"],
+    accent: "#d4a24c",
+  },
 ]
 
 export type Project = (typeof ALL_PROJECTS)[number]

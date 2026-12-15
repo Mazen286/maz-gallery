@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -299,7 +300,22 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
               {external ? (
                 <>
                   {page.title} lives at{" "}
-                  <span className="italic text-brass-ink">{page.link.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+                  <span className="italic text-brass-ink [overflow-wrap:anywhere]">
+                    {page.link.href
+                      .replace(/^https?:\/\//, "")
+                      .replace(/\/$/, "")
+                      .split("/")
+                      .map((part, i) => (
+                        <Fragment key={i}>
+                          {i > 0 && (
+                            <>
+                              /<wbr />
+                            </>
+                          )}
+                          {part}
+                        </Fragment>
+                      ))}
+                  </span>
                 </>
               ) : (
                 <>
