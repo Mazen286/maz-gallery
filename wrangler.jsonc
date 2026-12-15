@@ -1,12 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "maz-gallery",
-  "main": ".open-next/worker.js",
+  // worker.ts wraps OpenNext's Worker (.open-next/worker.js) to answer Range requests for the project clips
+  "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // the project pages' clips come to the Worker first, which answers Range requests (worker.ts)
+    "run_worker_first": ["/images/projects/*/clip/*"]
   },
   // Enables next/image resizing and AVIF/WebP on Workers. Without this
   // binding OpenNext serves the original file for every /_next/image request.
