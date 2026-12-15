@@ -158,12 +158,12 @@ export const ALL_PROJECTS: {
   },
   {
     slug: "ink-and-knuckles-2",
-    line: "A free one on one fighting game in the browser, drawn frame by frame.",
+    line: "A free one on one fighting game in the browser, with fighters from across Runes and Reagents.",
     title: "Ink & Knuckles 2",
     room: "games",
     subtitle: "Arcade Fighter",
     description:
-      "A free one on one fighting game in the browser, drawn frame by frame. Fighters from every Runes and Reagents chapter, with Arcade, Training and Combo Trials.",
+      "A free one on one fighting game in the browser. Fighters from every Runes and Reagents chapter, with Arcade, Training and Combo Trials.",
     url: "https://figmentgaming.com/ink-and-knuckles-2",
     image: "/images/projects/ink-and-knuckles-2-card.webp",
     cta: "Play It",

@@ -825,8 +825,8 @@ export const PROJECT_PAGES: ProjectPage[] = [
     slug: "ink-and-knuckles-2",
     title: "Ink & Knuckles 2",
     summary:
-      "Ink & Knuckles 2 is a free one on one fighting game for the browser from Figment Gaming, drawn frame by frame, with Arcade, Training and Combo Trials.",
-    cardLine: "A free one on one fighting game in the browser, drawn frame by frame.",
+      "Ink & Knuckles 2 is a free one on one fighting game for the browser from Figment Gaming, with Arcade, Training and Combo Trials.",
+    cardLine: "A free one on one fighting game in the browser, with fighters from across Runes and Reagents.",
     schemaType: "VideoGame",
     genre: "Fighting",
     facts: [
@@ -837,10 +837,10 @@ export const PROJECT_PAGES: ProjectPage[] = [
     ],
     what: [
       "A free fighting game in the browser against the CPU: pick a fighter and a stage, and climb a ladder that gets tougher as you go.",
-      "The roster comes from every chapter of Runes and Reagents, each fighter with their own moves, supers and finishers. I made it myself, from the fighters to the code.",
+      "The roster comes from every chapter of Runes and Reagents, each fighter with their own moves, supers and finishers. I made it myself, from the design to the code.",
     ],
     built: [
-      { heading: "Drawn frame by frame", body: "Every fighter and every painted stage, with supers that cut in across the screen." },
+      { heading: "Every move animated", body: "Every fighter and every stage has a look of its own, and supers cut in across the screen." },
       { heading: "A fair CPU", body: "Tuned by simulation, so every fighter wins about half its matches." },
       { heading: "Any controller", body: "A keyboard, a game pad or touch, with a command list for every move." },
       { heading: "Three ways in", body: "Arcade, Training and Combo Trials, with no account needed." },
@@ -876,7 +876,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       },
       {
         src: `${IMG}/ink-and-knuckles-2/moments/truth-cut-in.webp`,
-        alt: "Truth's super cuts in across the screen: a painted close-up of her with the Oath Cord coiled in her fist",
+        alt: "Truth's super cuts in across the screen: a close-up of her with the Oath Cord coiled in her fist",
         width: 1600,
         height: 900,
         caption: "Truth's super cuts in",
@@ -962,8 +962,8 @@ export const PROJECT_PAGES: ProjectPage[] = [
       { label: "Built with", value: "Canvas and React", note: "Made by me, on Figment Gaming" },
     ],
     what: [
-      "Fly one of Yan's couriers up the Anchor's tether, sector by sector, over painted places from the freight line's rails to the cranes of Tidewall Docks. Each sector ends with its legend, a painted machine with a signature move, always warned before it lands.",
-      "It began on Pax's arcade cabinet in Runes and Reagents and opened in early access on 2 December 2026. I made it myself, from the ships to the code.",
+      "Fly one of Yan's couriers up the Anchor's tether, sector by sector, through places from the freight line's rails to the cranes of Tidewall Docks. Each sector ends with its legend, a machine with a signature move, always warned before it lands.",
+      "It began on Pax's arcade cabinet in Runes and Reagents and opened in early access on 2 December 2026. I made it myself, from the design to the code.",
     ],
     built: [
       { heading: "Two guns and Yan's reel", body: "Swap between two guns, and take one of Yan's three picks as each wave comes in." },
