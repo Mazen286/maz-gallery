@@ -11,6 +11,8 @@ import { HeroVideo } from "@/components/projects/hero-video"
 export function ClipHero({ clip, mood, head, rest }: { clip: Clip; mood?: Mood; head: ReactNode; rest: ReactNode }) {
   const bg = mood?.bg ?? "#0d0e11"
   const accent = mood?.accent ?? "#b8975a"
+  // a wide clip (a fighter, held sideways) stands in a wide screen from tablets up; a tall one in a phone
+  const wide = clip.width > clip.height
   const style = { background: bg, "--clip-bg": bg, "--clip-accent": accent, "--clip-ar": `${clip.width} / ${clip.height}`, "--clip-r": clip.width / clip.height, "--clip-clear": clip.clear } as CSSProperties
   return (
     <section className="relative overflow-hidden" style={style}>
@@ -30,7 +32,7 @@ export function ClipHero({ clip, mood, head, rest }: { clip: Clip; mood?: Mood; 
         {/* the clip: the screen's full width from the top on phones, behind the title; a tall panel beside it from tablets up */}
         <div
           data-clip-panel
-          className="absolute inset-x-0 top-0 aspect-[var(--clip-ar)] overflow-hidden md:relative md:inset-auto md:h-[min(76svh,700px)] md:self-center md:rounded-[30px] md:border md:border-[color-mix(in_srgb,var(--clip-accent)_55%,transparent)] md:[grid-area:clip] md:shadow-[0_0_0_7px_#05080c,0_40px_90px_-30px_rgba(0,0,0,0.9),0_0_80px_-20px_color-mix(in_srgb,var(--clip-accent)_45%,transparent)]"
+          className={`absolute inset-x-0 top-0 aspect-[var(--clip-ar)] overflow-hidden md:relative md:inset-auto md:self-center md:border ${wide ? "md:w-[min(46vw,640px)] md:rounded-[18px]" : "md:h-[min(76svh,700px)] md:rounded-[30px]"} md:border-[color-mix(in_srgb,var(--clip-accent)_55%,transparent)] md:[grid-area:clip] md:shadow-[0_0_0_7px_#05080c,0_40px_90px_-30px_rgba(0,0,0,0.9),0_0_80px_-20px_color-mix(in_srgb,var(--clip-accent)_45%,transparent)]`}
         >
           <Image
             src={clip.poster}
@@ -38,7 +40,7 @@ export function ClipHero({ clip, mood, head, rest }: { clip: Clip; mood?: Mood; 
             fill
             preload
             className="object-cover"
-            sizes="(min-width: 768px) 330px, 100vw"
+            sizes={wide ? "(min-width: 768px) 640px, 100vw" : "(min-width: 768px) 330px, 100vw"}
           />
           <HeroVideo mp4={clip.mp4} webm={clip.webm} />
         </div>
