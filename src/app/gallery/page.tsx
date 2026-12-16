@@ -49,6 +49,9 @@ export default function GalleryPage() {
       height: img.height,
       creator: { "@type": "Person", name: "Mazen Abugharbieh" },
       creditText: "Mazen Abugharbieh",
+      copyrightNotice: "© Mazen Abugharbieh",
+      license: "https://maz.gallery/photo-use",
+      acquireLicensePage: "https://maz.gallery/photo-use",
       ...(img.location && {
         contentLocation: { "@type": "Place", name: img.location },
       }),

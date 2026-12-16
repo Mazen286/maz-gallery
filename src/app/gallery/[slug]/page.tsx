@@ -101,6 +101,8 @@ export default async function PhotoPage({ params }: { params: Params }) {
     creator: { "@type": "Person", name: AUTHOR_NAME, url: `${SITE_URL}/about` },
     creditText: AUTHOR_NAME,
     copyrightNotice: `© ${AUTHOR_NAME}`,
+    license: `${SITE_URL}/photo-use`,
+    acquireLicensePage: `${SITE_URL}/photo-use`,
     ...(img.location && { contentLocation: { "@type": "Place", name: img.location } }),
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
   }

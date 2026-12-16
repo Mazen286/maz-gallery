@@ -15,6 +15,7 @@ const LAST_MODIFIED = {
   "/blog": "2026-12-01",
   "/booking": "2026-09-14",
   "/annex": "2026-09-14",
+  "/photo-use": "2026-12-16",
 } as const
 
 // A project page's own last real change; any page not listed last changed on 26 Nov
@@ -44,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/daily`, lastModified: new Date(), changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/booking`, lastModified: LAST_MODIFIED["/booking"], changeFrequency: "yearly", priority: 0.6 },
     { url: `${SITE_URL}/annex`, lastModified: LAST_MODIFIED["/annex"], changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/photo-use`, lastModified: LAST_MODIFIED["/photo-use"], changeFrequency: "yearly", priority: 0.3 },
     ...GAMES.map((g) => ({
       url: `${SITE_URL}/annex/${g.slug}`,
       lastModified: LAST_MODIFIED["/annex"],
