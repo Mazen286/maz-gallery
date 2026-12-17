@@ -82,6 +82,8 @@ export type ProjectPage = {
   facts: Fact[]
   what: string[]
   built: { heading: string; body: string }[]
+  /** The heading over `built`, when "How it was built" does not describe the list (a game's list is how it plays) */
+  builtTitle?: string
   hero: Shot
   /** "bleed": text-free wide art that can sit full-bleed behind the title. "framed": logos, dashboards, screenshots */
   heroStyle?: "bleed" | "framed"
@@ -125,6 +127,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "Figment Analytics is my data consultancy. We build Power BI and Tableau dashboards for teams whose reports go unused, and the data pipelines, storytelling and forecasting behind them.",
       "I founded it and lead its business intelligence and data storytelling, in a team of three specialists. Every project is led by the people who do the work.",
     ],
+    builtTitle: "How it works",
     built: [
       {
         heading: "One fixed-price way in",
@@ -203,6 +206,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "SurfUp makes SurfPods, self-service surfboard rental stations that run around the clock with no staff. You find a SurfPod in the app, scan to unlock a board, surf, and bring it back. No reservations.",
       "The business started in Pacific Beach in San Diego in 2018 and launched at the Hyatt Regency Waikiki in October 2026. I co-founded it and serve as its CPO.",
     ],
+    builtTitle: "How it works",
     built: [
       {
         heading: "Scan, surf, shaka",
@@ -287,6 +291,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "I always offered friends coffee from \"Café Maz\", which meant me walking to the kitchen to make whatever they felt like. After a friend sent me a video of a director who hands guests a menu at his house, the joke became a project.",
       "It is a way of setting the table I grew up at in Amman, where the host decides what the guest needs. The menu is for guests who already know. If you don't, tafaddal.",
     ],
+    builtTitle: "What's in it",
     built: [
       {
         heading: "A brand system in two languages",
@@ -633,6 +638,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "You play an apprentice alchemist: mix elements into new reagents, work out recipes, fight what lives on the road and recruit companions. It is free and runs in the browser.",
       "It begins in Areena, a world of magic and dragons, and crosses the Rift to Verdigris and Aurum. I made it myself, from the design to the code.",
     ],
+    builtTitle: "How it plays",
     built: [
       { heading: "Recipes you work out", body: "Every new mix at the bench goes into your Discoveries, and quests give clues when you are stuck." },
       { heading: "Fights you read", body: "Turn based, with Focus to spend and wind-ups to guard against." },
@@ -759,6 +765,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "Nestor the fox carves puzzle boards, and the runes on them are real: a brew made on the board goes off for real a few paces away.",
       "Each level has a goal: collect pieces, clear moss and vines, rescue a local or drive off a boss. I made it myself, from the design to the code.",
     ],
+    builtTitle: "How it plays",
     built: [
       { heading: "Only Runes brew", body: "Four in a line make a Rune. Push a Rune into another element and they brew, like Fire and Water making Steam." },
       { heading: "Rescues and bosses", body: "Matches push fire, floods and vines back from a local, and each region's boss marks the pieces it will hit next." },
@@ -881,6 +888,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "A free fighting game in the browser against the CPU: pick a fighter and a stage, and climb a ladder that gets tougher as you go.",
       "The roster comes from every chapter of Runes and Reagents, each fighter with their own moves, supers and finishers. I made it myself, from the design to the code.",
     ],
+    builtTitle: "How it plays",
     built: [
       { heading: "Every move animated", body: "Every fighter and every stage has a look of its own, and supers cut in across the screen." },
       { heading: "A fair CPU", body: "Tuned by simulation, so every fighter wins about half its matches." },
@@ -1007,6 +1015,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
       "Fly one of Yan's couriers up the Anchor's tether, sector by sector, through places from the freight line's rails to the cranes of Tidewall Docks. Each sector ends with its legend, a machine with a signature move, always warned before it lands.",
       "It began on Pax's arcade cabinet in Runes and Reagents and opened in early access on 2 December 2026. I made it myself, from the design to the code.",
     ],
+    builtTitle: "How it plays",
     built: [
       { heading: "Two guns and Yan's reel", body: "Swap between two guns, and take one of Yan's three picks as each wave comes in." },
       { heading: "Six pilots", body: "The Blackout's own, each with a special to fire when it charges." },

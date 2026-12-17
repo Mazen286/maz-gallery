@@ -317,7 +317,7 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
           </>
         )}
 
-        {/* How it was built */}
+        {/* How it was built (or the page's own heading for that list, builtTitle) */}
         <section className="mx-auto max-w-[1312px] px-5 pb-8 pt-16 sm:px-8 sm:pt-24 lg:px-12">
           <div className={`grid gap-14 ${phones.length > 2 ? "lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-20" : ""}`}>
             {phones.length > 2 && (
@@ -330,8 +330,8 @@ export default async function ProjectPageRoute({ params }: { params: Promise<{ s
               </div>
             )}
             <div className={phones.length > 2 ? "" : "max-w-3xl"}>
-              <SectionHead title="How it was built" />
-              <h2 className="sr-only">How it was built</h2>
+              <SectionHead title={page.builtTitle ?? "How it was built"} />
+              <h2 className="sr-only">{page.builtTitle ?? "How it was built"}</h2>
               <ul className="mt-8 divide-y divide-line border-y border-line">
                 {page.built.map((b) => (
                   <li key={b.heading} className="py-6">
