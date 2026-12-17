@@ -822,6 +822,14 @@ export const PROJECT_PAGES: ProjectPage[] = [
           back: false,
         },
         {
+          name: "Nestor",
+          line: "Carves the puzzle boards",
+          src: `${IMG}/runes-brewstorm/cast/nestor-painted.webp`,
+          alt: "Nestor, a fox with round glasses in a blue cape and waistcoat, clapping, a bottle of yellow brew at his belt",
+          width: 594,
+          height: 1067,
+        },
+        {
           name: "The apprentice",
           line: "You, as him or her",
           sameName: true,
@@ -829,14 +837,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
           alt: "The apprentice as a girl, waving, with long brown hair under a violet hood, a teal tunic, a satchel and a blue vial",
           width: 565,
           height: 844,
-        },
-        {
-          name: "Nestor",
-          line: "Carves the puzzle boards",
-          src: `${IMG}/runes-brewstorm/cast/nestor-painted.webp`,
-          alt: "Nestor, a fox with round glasses in a blue cape and waistcoat, clapping, a bottle of yellow brew at his belt",
-          width: 594,
-          height: 1067,
+          back: false,
         },
       ],
       machines: [
